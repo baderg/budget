@@ -221,7 +221,7 @@ function applyType(){
   const sel=f.who==="credit"||f.who==="acc",list=f.who==="credit"?(LISTS.credits||[]):(LISTS.accounts||[]);
   const asSel=sel&&list.length>0;
   $("whoSel").classList.toggle("hide",!asSel);$("who").classList.toggle("hide",asSel);
-  if(asSel){$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value)):opts(list)}
+  if(asSel){$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value))+(LISTS.deposits||[]).map(d=>`<option value="dep:${esc(d)}">💰 ${esc(d)}</option>`).join(""):opts(list)}
   $("who").placeholder=f.ph||(f.who==="credit"?"название кредита":"");
   $("msg").textContent="";
 }
@@ -238,10 +238,11 @@ $("send").onclick=async()=>{
   const warn=t=>{$("msg").style.color="var(--org)";$("msg").textContent=t};
   if(!amount){warn("Введите сумму");return}
   if(f.req&&!who){warn(TYPE==="Перевод между счетами"?"Укажите, куда перевод":"Укажите кредит");return}
+  const isDep=TYPE==="Перевод между счетами"&&who.startsWith("dep:");
   if(TYPE==="Перевод между счетами"&&who===$("acc").value){warn("Счета «откуда» и «куда» совпадают");return}
   if(!live()){warn("Сначала подключите таблицу (⚙︎)");return}
   $("send").disabled=true;
-  try{await post({type:TYPE,category:f.cat?$("cat").value:"",amount,account:$("acc").value,who,note:$("note").value});
+  try{await post({type:isDep?"В накопления":TYPE,category:f.cat?$("cat").value:"",amount,account:$("acc").value,who:isDep?who.slice(4):who,note:$("note").value});
     $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано";$("amt").value="";$("who").value="";$("note").value="";
     setTimeout(()=>{close("sheet");load()},700)}
   catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
