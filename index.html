@@ -46,9 +46,11 @@ font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:1
 .pay .d{font-size:12px;color:var(--mut)}.pay .a{font-weight:700;white-space:nowrap;text-align:right}
 .pay .a small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
 .del{background:none;border:0;color:var(--mut);font-size:18px;padding:4px 2px 4px 8px}
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
-background:linear-gradient(135deg,#6c8cff,#a58bff);color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:17px;font-weight:700;
-box-shadow:0 10px 30px #6c8cff55;z-index:3}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;
+background:linear-gradient(135deg,#6c8cff,#a58bff);color:#fff;border:0;border-radius:50%;padding:0;font-size:32px;line-height:1;font-weight:400;
+display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #6c8cff66;z-index:3}
+.fab:active{transform:scale(.94)}
+.hide{display:none!important}
 .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:5}
 .sheet.on{display:flex}
 .pan{background:var(--card2);width:100%;max-width:460px;margin:0 auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
@@ -99,16 +101,17 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
   <div id="recent"><div class="note">загружаю…</div></div>
 </div>
 
-<button class="fab" id="fab">＋ Расход</button>
+<button class="fab" id="fab" aria-label="Новая запись">＋</button>
 
 <!-- новая запись -->
 <div class="sheet" id="sheet"><div class="pan">
   <div class="ph"><b>Новая запись</b><button class="ic" data-x>✕</button></div>
   <div class="seg" id="seg"></div>
   <input class="amt" id="amt" inputmode="decimal" placeholder="0 ₸">
-  <label>Категория</label><select id="cat"></select>
-  <label>Счёт</label><select id="acc"></select>
-  <label>Кому / что</label><input id="who" list="names" placeholder="необязательно"><datalist id="names"></datalist>
+  <label id="lCat">Категория</label><select id="cat"></select>
+  <label id="lAcc">Счёт</label><select id="acc"></select>
+  <label id="lWho">Кому / что</label><input id="who" list="names" placeholder="необязательно"><select id="whoSel"></select>
+  <datalist id="names"></datalist>
   <label>Заметка</label><input id="note" placeholder="необязательно">
   <button class="go" id="send">Записать</button>
   <div class="msg" id="msg"></div>
@@ -200,17 +203,44 @@ async function load(){
   try{const l=await api("&action=lists");if(!l.error)fill(l)}catch(e){}
 }
 function opts(a,sel){return (a||[]).map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("")}
-function fill(l){LISTS=l;$("cat").innerHTML=opts(l.categories);$("acc").innerHTML=opts(l.accounts);$("names").innerHTML=opts(l.names)}
+const INCOME_CATS=["Зарплата","Мотивация","Кешбэк","Проценты по депозиту","Прочий доход"];
+const FORM={
+ "Расход":{cat:1,accL:"С какого счёта",whoL:"Кому / что",who:"text",ph:"необязательно"},
+ "Доход":{cat:1,accL:"На какой счёт пришло",whoL:"От кого / что",who:"text",ph:"необязательно"},
+ "Платёж по кредиту":{cat:0,accL:"С какого счёта",whoL:"Какой кредит",who:"credit",req:1},
+ "Перевод между счетами":{cat:0,accL:"Откуда",whoL:"Куда",who:"acc",req:1}
+};
+const catsFor=t=>t==="Доход"?(LISTS.income_categories||INCOME_CATS):(LISTS.expense_categories||(LISTS.categories||[]).filter(c=>!INCOME_CATS.includes(c)));
+function fill(l){LISTS=l;$("names").innerHTML=opts(l.names);applyType()}
+function applyType(){
+  const f=FORM[TYPE],oldAcc=$("acc").value;
+  $("lCat").classList.toggle("hide",!f.cat);$("cat").classList.toggle("hide",!f.cat);
+  if(f.cat)$("cat").innerHTML=opts(catsFor(TYPE));
+  $("acc").innerHTML=opts(LISTS.accounts,oldAcc);$("lAcc").textContent=f.accL;$("lWho").textContent=f.whoL;
+  const sel=f.who==="credit"||f.who==="acc",list=f.who==="credit"?(LISTS.credits||[]):(LISTS.accounts||[]);
+  const asSel=sel&&list.length>0;
+  $("whoSel").classList.toggle("hide",!asSel);$("who").classList.toggle("hide",asSel);
+  if(asSel){$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value)):opts(list)}
+  $("who").placeholder=f.ph||(f.who==="credit"?"название кредита":"");
+  $("msg").textContent="";
+}
+$("acc").onchange=()=>{if(FORM[TYPE].who==="acc")applyType()};
 
 /* ---- новая запись ---- */
-["Расход","Доход","Платёж по кредиту","Перевод между счетами"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b))};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
+["Расход","Доход","Платёж по кредиту","Перевод между счетами"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
 $("fab").onclick=()=>{$("msg").textContent="";open("sheet");setTimeout(()=>$("amt").focus(),150)};
 $("send").onclick=async()=>{
+  const f=FORM[TYPE];
   const amount=parseFloat(($("amt").value||"").replace(/\s/g,"").replace(",","."));
-  if(!amount){$("msg").style.color="var(--org)";$("msg").textContent="Введите сумму";return}
-  if(!live()){$("msg").style.color="var(--org)";$("msg").textContent="Сначала подключите таблицу (⚙︎)";return}
+  const whoEl=$("whoSel").classList.contains("hide")?$("who"):$("whoSel");
+  const who=(whoEl.value||"").trim();
+  const warn=t=>{$("msg").style.color="var(--org)";$("msg").textContent=t};
+  if(!amount){warn("Введите сумму");return}
+  if(f.req&&!who){warn(TYPE==="Перевод между счетами"?"Укажите, куда перевод":"Укажите кредит");return}
+  if(TYPE==="Перевод между счетами"&&who===$("acc").value){warn("Счета «откуда» и «куда» совпадают");return}
+  if(!live()){warn("Сначала подключите таблицу (⚙︎)");return}
   $("send").disabled=true;
-  try{await post({type:TYPE,category:$("cat").value,amount,account:$("acc").value,who:$("who").value,note:$("note").value});
+  try{await post({type:TYPE,category:f.cat?$("cat").value:"",amount,account:$("acc").value,who,note:$("note").value});
     $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано";$("amt").value="";$("who").value="";$("note").value="";
     setTimeout(()=>{close("sheet");load()},700)}
   catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
@@ -270,7 +300,7 @@ $("gear").onclick=()=>{$("url").value=L("u");$("key").value=L("k");open("cfg")};
 $("save").onclick=()=>{S("u",$("url").value.trim());S("k",$("key").value.trim());close("cfg");load()};
 
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
-load();
+applyType();load();
 </script>
 </body>
 </html>
