@@ -24,29 +24,36 @@ font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:1
 .alert.red{background:linear-gradient(135deg,#4a1822,#2c1018);border-color:#7a2a38;color:#ffd6db}
 .alert.orange{background:linear-gradient(135deg,#4a3012,#2c1d0b);border-color:#7a5320;color:#ffe3c2}
 .alert.ok{background:linear-gradient(135deg,#0f3a30,#0b231f);border-color:#1d6b58;color:#c9fff0}
-.hero{background:linear-gradient(145deg,#1d2a5c,#141a36 70%);border:1px solid #2c3a74;border-radius:24px;padding:20px 20px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(145deg,#1d2a5c,#141a36 70%);border:1px solid #2c3a74;border-radius:24px;padding:20px 20px 18px;margin-bottom:14px;position:relative;overflow:hidden;cursor:pointer}
 .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#6c8cff44,transparent 70%)}
 .lbl{color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.more{float:right;color:var(--mut);font-size:15px;line-height:1}
 .net{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
-.net small{font-size:18px;font-weight:600;color:var(--mut);margin-left:4px}
 .net.neg{color:#ffb3bb}.net.pos{color:var(--grn)}
 .free{display:inline-flex;gap:6px;align-items:center;background:#ffffff14;border-radius:999px;padding:6px 12px;font-size:13px;margin-top:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;cursor:pointer}
+.t:active,.hero:active,.pay.tap:active{transform:scale(.98)}
 .t .v{font-size:19px;font-weight:700;margin-top:4px}
 .t .s{font-size:12px;color:var(--mut);margin-top:2px}
-.sec{margin:18px 4px 8px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.sec{margin:18px 4px 8px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
+.sec small{text-transform:none;letter-spacing:0}
 .pay{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;margin-bottom:8px}
+.pay.tap{cursor:pointer}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--blue);flex:none}
 .dot.red{background:var(--red);box-shadow:0 0 10px var(--red)}.dot.org{background:var(--org)}
 .pay .n{flex:1;min-width:0}.pay .n div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pay .d{font-size:12px;color:var(--mut)}.pay .a{font-weight:700;white-space:nowrap}
+.pay .d{font-size:12px;color:var(--mut)}.pay .a{font-weight:700;white-space:nowrap;text-align:right}
+.pay .a small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.del{background:none;border:0;color:var(--mut);font-size:18px;padding:4px 2px 4px 8px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
 background:linear-gradient(135deg,#6c8cff,#a58bff);color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:17px;font-weight:700;
-box-shadow:0 10px 30px #6c8cff55}
+box-shadow:0 10px 30px #6c8cff55;z-index:3}
 .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:5}
 .sheet.on{display:flex}
-.pan{background:var(--card2);width:100%;max-width:460px;margin:0 auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.pan{background:var(--card2);width:100%;max-width:460px;margin:0 auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ph b{font-size:18px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#0d1226;border-radius:14px;padding:4px;margin:10px 0 14px}
 .seg button{background:none;border:0;color:var(--mut);padding:9px 2px;border-radius:11px;font-size:13px;font-weight:600}
 .seg button.on{background:var(--blue);color:#fff}
@@ -54,34 +61,49 @@ label{display:block;color:var(--mut);font-size:12px;margin:10px 2px 4px}
 input,select{width:100%;background:#0d1226;border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:13px 14px;font-size:16px}
 input.amt{font-size:28px;font-weight:800;text-align:center}
 .go{width:100%;margin-top:16px;background:var(--grn);color:#04281f;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:800}
+.go:disabled{opacity:.5}
 .msg{text-align:center;margin-top:10px;font-size:14px;min-height:18px}
-.demo{background:#ffffff10;border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mut);margin:0 2px 12px;text-align:center}
+.demo{background:#ffffff10;border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut);margin:0 2px 12px;text-align:center}
+.demo.err{background:#4a1822;color:#ffd6db}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .n{min-width:0}.row .n div:first-child{font-weight:600}
+.row .d{font-size:12px;color:var(--mut);margin-top:2px}
+.row .a{font-weight:700;white-space:nowrap;text-align:right}
+.row .a.neg{color:#ffb3bb}
+.bar{height:5px;background:#0d1226;border-radius:4px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.tot{display:flex;justify-content:space-between;margin:12px 2px 4px;font-weight:800;font-size:16px}
+.note{color:var(--mut);font-size:13px;margin:6px 2px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><b>Мой бюджет</b><br><span id="upd"></span></div><button class="ic" id="gear">⚙︎</button></div>
-  <div id="demo" class="demo" style="display:none">Демо-цифры · нажмите ⚙︎ и вставьте адрес и ключ</div>
+  <div class="top"><div><b>Мой бюджет</b><br><span id="upd" onclick="load()"></span></div><button class="ic" id="gear">⚙︎</button></div>
+  <div id="demo" class="demo" style="display:none"></div>
   <div id="alert" class="alert ok"><span>✅</span><span id="alertTx">Просрочек нет</span></div>
-  <div class="hero">
-    <div class="lbl">Чистый капитал</div>
+  <div class="hero" data-d="net">
+    <div class="lbl">Чистый капитал <span class="more">›</span></div>
     <div id="net" class="net neg">—</div>
     <div class="free">🎯 Без кредитов: <b id="free">—</b></div>
   </div>
   <div class="grid">
-    <div class="t"><div class="lbl">Деньги</div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
-    <div class="t"><div class="lbl">Расходы месяца</div><div class="v" id="exp">—</div><div class="s" id="inc"></div></div>
-    <div class="t"><div class="lbl">Кредиты</div><div class="v" id="cred">—</div><div class="s">уходит в месяц</div></div>
-    <div class="t"><div class="lbl">Я должен</div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
+    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
+    <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
+    <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
+    <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
   </div>
-  <div class="sec">Ближайшие платежи</div>
+  <div class="sec"><span>Ближайшие платежи</span><small>нажмите, чтобы оплатить</small></div>
   <div id="pays"></div>
+  <div class="sec"><span>Последние операции</span></div>
+  <div id="recent"><div class="note">загружаю…</div></div>
 </div>
 
 <button class="fab" id="fab">＋ Расход</button>
 
+<!-- новая запись -->
 <div class="sheet" id="sheet"><div class="pan">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Новая запись</b><button class="ic" id="x">✕</button></div>
+  <div class="ph"><b>Новая запись</b><button class="ic" data-x>✕</button></div>
   <div class="seg" id="seg"></div>
   <input class="amt" id="amt" inputmode="decimal" placeholder="0 ₸">
   <label>Категория</label><select id="cat"></select>
@@ -92,8 +114,25 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
   <div class="msg" id="msg"></div>
 </div></div>
 
+<!-- оплата платежа -->
+<div class="sheet" id="paySh"><div class="pan">
+  <div class="ph"><b id="payName">Платёж</b><button class="ic" data-x>✕</button></div>
+  <div class="note" id="payInfo"></div>
+  <label>Сумма, ₸</label><input class="amt" id="payAmt" inputmode="decimal">
+  <label>С какого счёта</label><select id="payAcc"></select>
+  <button class="go" id="paySend">✓ Оплачено</button>
+  <div class="msg" id="payMsg"></div>
+</div></div>
+
+<!-- подробно -->
+<div class="sheet" id="detSh"><div class="pan">
+  <div class="ph"><b id="detTitle">Подробно</b><button class="ic" data-x>✕</button></div>
+  <div id="detBody"><div class="note">загружаю…</div></div>
+</div></div>
+
+<!-- настройки -->
 <div class="sheet" id="cfg"><div class="pan">
-  <b style="font-size:18px">Подключение</b>
+  <div class="ph"><b>Подключение</b><button class="ic" data-x>✕</button></div>
   <label>Адрес скрипта (…/exec)</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec">
   <label>Ключ</label><input id="key" type="password" placeholder="ваш секретный ключ">
   <button class="go" id="save">Сохранить</button>
@@ -104,52 +143,133 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
 const $=i=>document.getElementById(i);
 const L=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
 const S=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const DEMO={net_short:"−60,3",net_text:"−60,3 млн ₸",debt_free:"окт. 2031",cash_text:"365 116 ₸",expenses_text:"414 382 ₸",income_text:"доходы 0 ₸",
-credits_text:"512 242 ₸",iowe_text:"19,4 млн ₸",alert:"ВНИМАНИЕ: 2 просроченных платежа, 3 ближайших",alert_level:"red",
-payments:["24.12  Дауренбек  $150","24.12  Claude  $24","25.12  N8N  $70"]};
-const LISTS_DEMO={categories:["Продукты","Транспорт","Кафе","Здоровье","Связь","Прочее"],accounts:["Kaspi","БЦК","Наличные"],names:[]};
-let LISTS=LISTS_DEMO,TYPE="Расход";
-function cfg(){return{u:L("u"),k:L("k")}}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>(n<0?"−":"")+Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸";
+const DEMO={net_short:"−60,3",net_text:"−60 319 015 ₸",debt_free:"октябрь 2031",cash_text:"365 116 ₸",expenses_text:"414 382 ₸",
+credits_text:"41 277 548 ₸",iowe_text:"19 406 583 ₸",alert:"🔥 высокий приоритет: 4 177 691 ₸",alert_level:"orange",
+payments:[{date:"16.12",name:"БЦК Аскар 2",sum:"75 847",amount:75847,status:"⏳ 16.12",kind:"credit"},{date:"16.12",name:"Claude API",sum:"11 039",amount:11039,status:"⏳ 16.12",kind:"mandatory"}]};
+const LISTS_DEMO={categories:["Продукты","Транспорт","Кафе","Прочее"],accounts:["Kaspi","BCC","Наличные"],names:[]};
+let LISTS=LISTS_DEMO,TYPE="Расход",DATA=null,DET=null,PAY=null;
+const cfg=()=>({u:L("u"),k:L("k")});
+const live=()=>cfg().u&&cfg().k;
 async function api(extra){const{u,k}=cfg();const r=await fetch(u+"?token="+encodeURIComponent(k)+(extra||""));return r.json()}
-function pay(p){let d="",n="",a="";
- if(typeof p==="string"){const m=p.trim().split(/\s{2,}/);d=m[0]||"";n=m[1]||p;a=m[2]||""}
- else{d=p.date||p.d||"";n=p.name||p.n||"";a=p.sum||p.amount||p.a||""; if(p.status&&!d)d=p.status}
- const red=/🔴|просроч/i.test(JSON.stringify(p)),org=/🟠|сегодня|через/i.test(JSON.stringify(p));
- return `<div class="pay"><span class="dot ${red?'red':org?'org':''}"></span><div class="n"><div>${n}</div><div class="d">${d}</div></div><div class="a">${a}</div></div>`}
+async function post(body){const{u,k}=cfg();const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:k},body))});const j=await r.json();if(j.error)throw new Error(errText(j.error));return j}
+function errText(e){return({forbidden:"ключ не подходит",amount:"введите сумму",changed:"запись уже изменилась, обновите",row:"запись не найдена","unknown payment":"платёж не найден в таблице"})[e]||e}
+function open(id){$(id).classList.add("on")}
+function close(id){$(id).classList.remove("on")}
+document.querySelectorAll(".sheet").forEach(s=>{s.addEventListener("click",e=>{if(e.target===s||e.target.hasAttribute("data-x"))s.classList.remove("on")})});
+
+function banner(text,err){const d=$("demo");d.style.display=text?"block":"none";d.textContent=text||"";d.className="demo"+(err?" err":"")}
+
+function payRow(p,i){
+  const st=p.status||"",red=/🔴|просроч/i.test(st),org=/🟠|сегодня|через/i.test(st);
+  return `<div class="pay tap" data-p="${i}"><span class="dot ${red?'red':org?'org':''}"></span><div class="n"><div>${esc(p.name)}</div><div class="d">${esc(st||p.date)}</div></div><div class="a">${esc(p.sum)}</div></div>`}
+
 function render(d,demo){
- $("demo").style.display=demo?"block":"none";
- $("net").textContent=d.net_text||"—";$("net").className="net "+((d.net_short||"").trim().startsWith("−")||(d.net_short||"").startsWith("-")?"neg":"pos");
- $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
- $("inc").textContent=d.income_text||"";$("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";
- const lv=d.alert_level||"ok";$("alert").className="alert "+lv;$("alert").firstElementChild.textContent=lv==="red"?"⚠️":lv==="orange"?"🔔":"✅";
- $("alertTx").textContent=(d.alert||"Просрочек нет").replace(/^⚠️\s*/,"");
- const ps=(d.payments&&d.payments.length?d.payments:[d.pay1,d.pay2,d.pay3].filter(Boolean));
- $("pays").innerHTML=ps.length?ps.slice(0,6).map(pay).join(""):'<div class="pay"><span class="dot"></span><div class="n">Платежей на этот месяц нет</div></div>';
- $("upd").textContent="обновлено "+new Date().toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"});
+  DATA=d;
+  $("net").textContent=d.net_text||"—";
+  $("net").className="net "+(String(d.net_text||"").trim().match(/^[−-]/)?"neg":"pos");
+  $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
+  $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";
+  const lv=d.alert_level||"ok";$("alert").className="alert "+lv;$("alert").firstElementChild.textContent=lv==="red"?"⚠️":lv==="orange"?"🔔":"✅";
+  $("alertTx").textContent=(d.alert||"Просрочек нет").replace(/^⚠️\s*/,"");
+  const ps=d.payments||[];
+  $("pays").innerHTML=ps.length?ps.map(payRow).join(""):'<div class="pay"><span class="dot"></span><div class="n">Все платежи месяца оплачены 🎉</div></div>';
+  $("upd").textContent="обновлено "+new Date().toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})+" · ↻";
 }
+
+function renderRecent(items){
+  $("recent").innerHTML=items.length?items.map((o,i)=>`<div class="pay"><div class="n"><div>${esc(o.category||o.who||o.type)}</div><div class="d">${esc(o.date)} · ${esc(o.type)}${o.who&&o.category?" · "+esc(o.who):""}${o.account?" · "+esc(o.account):""}${o.note?" · "+esc(o.note):""}</div></div><div class="a">${esc(o.sum)}</div><button class="del" data-r="${i}">✕</button></div>`).join(""):'<div class="note">Пока пусто</div>';
+  RECENT=items;
+}
+let RECENT=[];
+
+async function loadRecent(){
+  if(!live()){renderRecent([]);return}
+  try{const j=await api("&action=recent");renderRecent(j.items||[])}catch(e){$("recent").innerHTML='<div class="note">не загрузилось</div>'}
+}
+
 async function load(){
- if(!cfg().u||!cfg().k){render(DEMO,true);fill(LISTS_DEMO);return}
- try{render(await api(),false)}catch(e){render(DEMO,true);$("demo").textContent="Не удалось подключиться — проверьте адрес и ключ"}
- try{const l=await api("&action=lists");fill(l)}catch(e){fill(LISTS_DEMO)}
+  DET=null;
+  if(!live()){render(DEMO,true);banner("Демо-цифры · нажмите ⚙︎ и вставьте адрес и ключ");fill(LISTS_DEMO);renderRecent([]);return}
+  $("upd").textContent="обновляю…";
+  try{const d=await api();if(d.error){render(DEMO,true);banner("⚠️ Таблица не ответила: "+errText(d.error)+". Проверьте ключ в ⚙︎",true);return}
+    render(d,false);banner("")}
+  catch(e){render(DEMO,true);banner("⚠️ Нет связи с таблицей — проверьте интернет и адрес в ⚙︎",true);return}
+  loadRecent();
+  try{const l=await api("&action=lists");if(!l.error)fill(l)}catch(e){}
 }
-function opts(a){return (a||[]).map(x=>`<option>${typeof x==="string"?x:(x.name||x[0]||"")}</option>`).join("")}
+function opts(a,sel){return (a||[]).map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("")}
 function fill(l){LISTS=l;$("cat").innerHTML=opts(l.categories);$("acc").innerHTML=opts(l.accounts);$("names").innerHTML=opts(l.names)}
-["Расход","Доход","Платёж по кредиту","Перевод"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b))};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
-$("fab").onclick=()=>{$("msg").textContent="";$("sheet").classList.add("on");setTimeout(()=>$("amt").focus(),150)};
-$("x").onclick=()=>$("sheet").classList.remove("on");
-$("gear").onclick=()=>{$("url").value=L("u");$("key").value=L("k");$("cfg").classList.add("on")};
-$("save").onclick=()=>{S("u",$("url").value.trim());S("k",$("key").value.trim());$("cfg").classList.remove("on");load()};
+
+/* ---- новая запись ---- */
+["Расход","Доход","Платёж по кредиту","Перевод между счетами"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b))};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
+$("fab").onclick=()=>{$("msg").textContent="";open("sheet");setTimeout(()=>$("amt").focus(),150)};
 $("send").onclick=async()=>{
- const amount=parseFloat(($("amt").value||"").replace(/\s/g,"").replace(",","."));
- if(!amount){$("msg").style.color="var(--org)";$("msg").textContent="Введите сумму";return}
- if(!cfg().u){$("msg").style.color="var(--org)";$("msg").textContent="Демо-режим: сначала подключите таблицу (⚙︎)";return}
- $("send").disabled=true;
- try{const r=await fetch(cfg().u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg().k,type:TYPE,category:$("cat").value,amount,account:$("acc").value,who:$("who").value,note:$("note").value})});
-  const j=await r.json();if(j.error)throw new Error(j.error);
-  $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано в таблицу";$("amt").value="";$("who").value="";$("note").value="";
-  setTimeout(()=>{$("sheet").classList.remove("on");load()},900)}
- catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
- $("send").disabled=false};
+  const amount=parseFloat(($("amt").value||"").replace(/\s/g,"").replace(",","."));
+  if(!amount){$("msg").style.color="var(--org)";$("msg").textContent="Введите сумму";return}
+  if(!live()){$("msg").style.color="var(--org)";$("msg").textContent="Сначала подключите таблицу (⚙︎)";return}
+  $("send").disabled=true;
+  try{await post({type:TYPE,category:$("cat").value,amount,account:$("acc").value,who:$("who").value,note:$("note").value});
+    $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано";$("amt").value="";$("who").value="";$("note").value="";
+    setTimeout(()=>{close("sheet");load()},700)}
+  catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
+  $("send").disabled=false};
+
+/* ---- оплата платежа ---- */
+const KIND={credit:"Кредит — запишется как «Платёж по кредиту»",mandatory:"Обязательный платёж — запишется как расход",loan:"Заём — запишется как «Платежи за займы»",other:""};
+$("pays").onclick=e=>{
+  const el=e.target.closest("[data-p]");if(!el||!DATA)return;
+  PAY=DATA.payments[+el.dataset.p];
+  $("payName").textContent=PAY.name;
+  $("payInfo").textContent=[PAY.status,KIND[PAY.kind]||""].filter(Boolean).join(" · ");
+  $("payAmt").value=Math.round(PAY.amount||0)||"";
+  $("payAcc").innerHTML='<option value="">— не указан —</option>'+opts(LISTS.accounts,PAY.account);
+  $("payMsg").textContent="";open("paySh")};
+$("paySend").onclick=async()=>{
+  const amount=parseFloat(($("payAmt").value||"").replace(/\s/g,"").replace(",","."));
+  if(!amount){$("payMsg").style.color="var(--org)";$("payMsg").textContent="Введите сумму";return}
+  if(!live()){$("payMsg").style.color="var(--org)";$("payMsg").textContent="Сначала подключите таблицу (⚙︎)";return}
+  $("paySend").disabled=true;
+  try{await post({action:"pay",name:PAY.name,amount,account:$("payAcc").value});
+    $("payMsg").style.color="var(--grn)";$("payMsg").textContent="✓ Отмечено оплаченным";
+    setTimeout(()=>{close("paySh");load()},700)}
+  catch(e){$("payMsg").style.color="var(--red)";$("payMsg").textContent="Не записалось: "+e.message}
+  $("paySend").disabled=false};
+
+/* ---- удалить операцию ---- */
+$("recent").onclick=async e=>{
+  const b=e.target.closest("[data-r]");if(!b)return;
+  const o=RECENT[+b.dataset.r];
+  if(!confirm("Удалить запись?\n"+o.date+" · "+(o.category||o.who||o.type)+" · "+o.sum))return;
+  b.textContent="…";
+  try{await post({action:"delete",row:o.row,amount:o.amount});load()}
+  catch(err){alert("Не удалилось: "+err.message);b.textContent="✕"}};
+
+/* ---- подробно ---- */
+const TITLES={net:"Чистый капитал",cash:"Деньги по счетам",expenses:"Расходы за месяц",credits:"Кредиты — остаток",iowe:"Я должен людям"};
+document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>showDet(el.dataset.d));
+async function showDet(k){
+  $("detTitle").textContent=TITLES[k];$("detBody").innerHTML='<div class="note">загружаю…</div>';open("detSh");
+  if(!live()){$("detBody").innerHTML='<div class="note">Подключите таблицу (⚙︎), чтобы видеть подробности</div>';return}
+  try{if(!DET){DET=await api("&action=details");if(DET.error)throw new Error(errText(DET.error))}}
+  catch(e){DET=null;$("detBody").innerHTML='<div class="note">Не загрузилось: '+esc(e.message)+'</div>';return}
+  const list=DET[k]||[];
+  const total=list.reduce((s,o)=>s+(o.sum||0),0);
+  const max=Math.max(1,...list.map(o=>Math.abs(o.sum||0)));
+  let h="";
+  if(k==="expenses")h+=`<div class="note">Месяц ${esc(DET.month)}</div>`;
+  h+=list.length?list.map(o=>`<div class="row"><div class="n" style="flex:1"><div>${esc(o.name)}</div>${o.sub||o.status?`<div class="d">${esc([o.sub,o.status].filter(Boolean).join(" · "))}</div>`:""}${k==="expenses"||k==="credits"||k==="iowe"?`<div class="bar"><i style="width:${Math.round(Math.abs(o.sum)/max*100)}%"></i></div>`:""}</div><div class="a${o.sum<0?" neg":""}">${esc(o.text)}</div></div>`).join(""):'<div class="note">Нет данных</div>';
+  if(list.length)h+=`<div class="tot"><span>Итого</span><span>${fmt(total)}</span></div>`;
+  if(k==="expenses"&&DET.expenses_note)h+=`<div class="note">${esc(DET.expenses_note)}</div>`;
+  $("detBody").innerHTML=h;
+}
+
+/* ---- настройки ---- */
+$("gear").onclick=()=>{$("url").value=L("u");$("key").value=L("k");open("cfg")};
+$("save").onclick=()=>{S("u",$("url").value.trim());S("k",$("key").value.trim());close("cfg");load()};
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 load();
 </script>
 </body>
