@@ -96,6 +96,7 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
     <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
     <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
   </div>
+  <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
   <div id="waitBox" class="hide"><div class="sec"><span>Ждём получить</span><small id="waitSum"></small></div><div id="waitTx" class="note"></div><div id="motiv"></div></div>
   <div class="sec"><span>Ближайшие платежи</span><small>нажмите, чтобы оплатить</small></div>
   <div id="pays"></div>
@@ -194,6 +195,10 @@ function render(d,demo){
   $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";
   const lv=d.alert_level||"ok";$("alert").className="alert "+lv;$("alert").firstElementChild.textContent=lv==="red"?"⚠️":lv==="orange"?"🔔":"✅";
   $("alertTx").textContent=(d.alert||"Просрочек нет").replace(/^⚠️\s*/,"");
+  const b=d.bal;$("balBox").classList.toggle("hide",!b);
+  if(b){const sg=n=>(n>0?"+":n<0?"−":"")+Math.abs(Math.round(n)).toLocaleString("ru").replace(/\u00a0/g," ");
+    $("balBox").className="alert "+(b.now>=0?"ok":b.after>=0?"orange":"red");
+    $("balTx").innerHTML=`Сейчас: <b>${sg(b.now)} ₸</b><br><span style="font-weight:500">есть ${esc(b.have_t)} · закрыть ${esc(b.close_t)}</span><br>С поступлениями (+${esc(b.incoming_t)}): <b>${sg(b.after)} ₸</b>`}
   const mv=d.motiv||[];$("waitBox").classList.toggle("hide",!(d.wait_text||mv.length));
   $("waitTx").textContent=d.wait_text||"";$("waitTx").classList.toggle("hide",!d.wait_text);
   $("motiv").innerHTML=mv.length?'<div class="note" style="margin-top:10px">Мотивация по договорам, 3 месяца вперёд</div>'+mv.map(x=>`<div class="pay"><span class="dot"></span><div class="n"><div>${esc(x.m)}</div><div class="d">договоров: ${esc(x.n)}</div></div><div class="a">${esc(x.sum)} ₸</div></div>`).join(""):"";
