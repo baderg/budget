@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Мой бюджет</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0b1020;--card:#151b30;--card2:#1b2340;--tx:#eef1fb;--mut:#8b94b8;--line:#232c4d;
+--red:#ff5a6a;--org:#ffa24a;--grn:#34d6a0;--blue:#6c8cff;--vio:#a58bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#1b2750 0,var(--bg) 60%) no-repeat,var(--bg);color:var(--tx);
+font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 110px}
+.wrap{max-width:460px;margin:0 auto;padding:14px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px;color:var(--mut);font-size:13px}
+.top b{color:var(--tx);font-size:16px}
+.ic{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:12px;width:38px;height:38px;font-size:17px}
+.alert{border-radius:18px;padding:13px 15px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;border:1px solid transparent}
+.alert.red{background:linear-gradient(135deg,#4a1822,#2c1018);border-color:#7a2a38;color:#ffd6db}
+.alert.orange{background:linear-gradient(135deg,#4a3012,#2c1d0b);border-color:#7a5320;color:#ffe3c2}
+.alert.ok{background:linear-gradient(135deg,#0f3a30,#0b231f);border-color:#1d6b58;color:#c9fff0}
+.hero{background:linear-gradient(145deg,#1d2a5c,#141a36 70%);border:1px solid #2c3a74;border-radius:24px;padding:20px 20px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#6c8cff44,transparent 70%)}
+.lbl{color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.net{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+.net small{font-size:18px;font-weight:600;color:var(--mut);margin-left:4px}
+.net.neg{color:#ffb3bb}.net.pos{color:var(--grn)}
+.free{display:inline-flex;gap:6px;align-items:center;background:#ffffff14;border-radius:999px;padding:6px 12px;font-size:13px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px}
+.t .v{font-size:19px;font-weight:700;margin-top:4px}
+.t .s{font-size:12px;color:var(--mut);margin-top:2px}
+.sec{margin:18px 4px 8px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.pay{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;margin-bottom:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--blue);flex:none}
+.dot.red{background:var(--red);box-shadow:0 0 10px var(--red)}.dot.org{background:var(--org)}
+.pay .n{flex:1;min-width:0}.pay .n div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pay .d{font-size:12px;color:var(--mut)}.pay .a{font-weight:700;white-space:nowrap}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
+background:linear-gradient(135deg,#6c8cff,#a58bff);color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:17px;font-weight:700;
+box-shadow:0 10px 30px #6c8cff55}
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:5}
+.sheet.on{display:flex}
+.pan{background:var(--card2);width:100%;max-width:460px;margin:0 auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#0d1226;border-radius:14px;padding:4px;margin:10px 0 14px}
+.seg button{background:none;border:0;color:var(--mut);padding:9px 2px;border-radius:11px;font-size:13px;font-weight:600}
+.seg button.on{background:var(--blue);color:#fff}
+label{display:block;color:var(--mut);font-size:12px;margin:10px 2px 4px}
+input,select{width:100%;background:#0d1226;border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:13px 14px;font-size:16px}
+input.amt{font-size:28px;font-weight:800;text-align:center}
+.go{width:100%;margin-top:16px;background:var(--grn);color:#04281f;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:800}
+.msg{text-align:center;margin-top:10px;font-size:14px;min-height:18px}
+.demo{background:#ffffff10;border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mut);margin:0 2px 12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><b>Мой бюджет</b><br><span id="upd"></span></div><button class="ic" id="gear">⚙︎</button></div>
+  <div id="demo" class="demo" style="display:none">Демо-цифры · нажмите ⚙︎ и вставьте адрес и ключ</div>
+  <div id="alert" class="alert ok"><span>✅</span><span id="alertTx">Просрочек нет</span></div>
+  <div class="hero">
+    <div class="lbl">Чистый капитал</div>
+    <div id="net" class="net neg">—</div>
+    <div class="free">🎯 Без кредитов: <b id="free">—</b></div>
+  </div>
+  <div class="grid">
+    <div class="t"><div class="lbl">Деньги</div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
+    <div class="t"><div class="lbl">Расходы месяца</div><div class="v" id="exp">—</div><div class="s" id="inc"></div></div>
+    <div class="t"><div class="lbl">Кредиты</div><div class="v" id="cred">—</div><div class="s">уходит в месяц</div></div>
+    <div class="t"><div class="lbl">Я должен</div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
+  </div>
+  <div class="sec">Ближайшие платежи</div>
+  <div id="pays"></div>
+</div>
+
+<button class="fab" id="fab">＋ Расход</button>
+
+<div class="sheet" id="sheet"><div class="pan">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Новая запись</b><button class="ic" id="x">✕</button></div>
+  <div class="seg" id="seg"></div>
+  <input class="amt" id="amt" inputmode="decimal" placeholder="0 ₸">
+  <label>Категория</label><select id="cat"></select>
+  <label>Счёт</label><select id="acc"></select>
+  <label>Кому / что</label><input id="who" list="names" placeholder="необязательно"><datalist id="names"></datalist>
+  <label>Заметка</label><input id="note" placeholder="необязательно">
+  <button class="go" id="send">Записать</button>
+  <div class="msg" id="msg"></div>
+</div></div>
+
+<div class="sheet" id="cfg"><div class="pan">
+  <b style="font-size:18px">Подключение</b>
+  <label>Адрес скрипта (…/exec)</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>Ключ</label><input id="key" type="password" placeholder="ваш секретный ключ">
+  <button class="go" id="save">Сохранить</button>
+  <div class="msg" style="color:var(--mut)">Хранится только в этом телефоне</div>
+</div></div>
+
+<script>
+const $=i=>document.getElementById(i);
+const L=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const S=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const DEMO={net_short:"−60,3",net_text:"−60,3 млн ₸",debt_free:"окт. 2031",cash_text:"365 116 ₸",expenses_text:"414 382 ₸",income_text:"доходы 0 ₸",
+credits_text:"512 242 ₸",iowe_text:"19,4 млн ₸",alert:"ВНИМАНИЕ: 2 просроченных платежа, 3 ближайших",alert_level:"red",
+payments:["24.12  Дауренбек  $150","24.12  Claude  $24","25.12  N8N  $70"]};
+const LISTS_DEMO={categories:["Продукты","Транспорт","Кафе","Здоровье","Связь","Прочее"],accounts:["Kaspi","БЦК","Наличные"],names:[]};
+let LISTS=LISTS_DEMO,TYPE="Расход";
+function cfg(){return{u:L("u"),k:L("k")}}
+async function api(extra){const{u,k}=cfg();const r=await fetch(u+"?token="+encodeURIComponent(k)+(extra||""));return r.json()}
+function pay(p){let d="",n="",a="";
+ if(typeof p==="string"){const m=p.trim().split(/\s{2,}/);d=m[0]||"";n=m[1]||p;a=m[2]||""}
+ else{d=p.date||p.d||"";n=p.name||p.n||"";a=p.sum||p.amount||p.a||""; if(p.status&&!d)d=p.status}
+ const red=/🔴|просроч/i.test(JSON.stringify(p)),org=/🟠|сегодня|через/i.test(JSON.stringify(p));
+ return `<div class="pay"><span class="dot ${red?'red':org?'org':''}"></span><div class="n"><div>${n}</div><div class="d">${d}</div></div><div class="a">${a}</div></div>`}
+function render(d,demo){
+ $("demo").style.display=demo?"block":"none";
+ $("net").textContent=d.net_text||"—";$("net").className="net "+((d.net_short||"").trim().startsWith("−")||(d.net_short||"").startsWith("-")?"neg":"pos");
+ $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
+ $("inc").textContent=d.income_text||"";$("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";
+ const lv=d.alert_level||"ok";$("alert").className="alert "+lv;$("alert").firstElementChild.textContent=lv==="red"?"⚠️":lv==="orange"?"🔔":"✅";
+ $("alertTx").textContent=(d.alert||"Просрочек нет").replace(/^⚠️\s*/,"");
+ const ps=(d.payments&&d.payments.length?d.payments:[d.pay1,d.pay2,d.pay3].filter(Boolean));
+ $("pays").innerHTML=ps.length?ps.slice(0,6).map(pay).join(""):'<div class="pay"><span class="dot"></span><div class="n">Платежей на этот месяц нет</div></div>';
+ $("upd").textContent="обновлено "+new Date().toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"});
+}
+async function load(){
+ if(!cfg().u||!cfg().k){render(DEMO,true);fill(LISTS_DEMO);return}
+ try{render(await api(),false)}catch(e){render(DEMO,true);$("demo").textContent="Не удалось подключиться — проверьте адрес и ключ"}
+ try{const l=await api("&action=lists");fill(l)}catch(e){fill(LISTS_DEMO)}
+}
+function opts(a){return (a||[]).map(x=>`<option>${typeof x==="string"?x:(x.name||x[0]||"")}</option>`).join("")}
+function fill(l){LISTS=l;$("cat").innerHTML=opts(l.categories);$("acc").innerHTML=opts(l.accounts);$("names").innerHTML=opts(l.names)}
+["Расход","Доход","Платёж по кредиту","Перевод"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b))};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
+$("fab").onclick=()=>{$("msg").textContent="";$("sheet").classList.add("on");setTimeout(()=>$("amt").focus(),150)};
+$("x").onclick=()=>$("sheet").classList.remove("on");
+$("gear").onclick=()=>{$("url").value=L("u");$("key").value=L("k");$("cfg").classList.add("on")};
+$("save").onclick=()=>{S("u",$("url").value.trim());S("k",$("key").value.trim());$("cfg").classList.remove("on");load()};
+$("send").onclick=async()=>{
+ const amount=parseFloat(($("amt").value||"").replace(/\s/g,"").replace(",","."));
+ if(!amount){$("msg").style.color="var(--org)";$("msg").textContent="Введите сумму";return}
+ if(!cfg().u){$("msg").style.color="var(--org)";$("msg").textContent="Демо-режим: сначала подключите таблицу (⚙︎)";return}
+ $("send").disabled=true;
+ try{const r=await fetch(cfg().u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg().k,type:TYPE,category:$("cat").value,amount,account:$("acc").value,who:$("who").value,note:$("note").value})});
+  const j=await r.json();if(j.error)throw new Error(j.error);
+  $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано в таблицу";$("amt").value="";$("who").value="";$("note").value="";
+  setTimeout(()=>{$("sheet").classList.remove("on");load()},900)}
+ catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
+ $("send").disabled=false};
+load();
+</script>
+</body>
+</html>
