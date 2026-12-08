@@ -115,7 +115,23 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
   <datalist id="names"></datalist>
   <label>Заметка</label><input id="note" placeholder="необязательно">
   <button class="go" id="send">Записать</button>
+  <button class="ic hide" id="newCr" style="width:100%;margin-top:10px;padding:11px">＋ Новый кредит</button>
   <div class="msg" id="msg"></div>
+</div></div>
+
+<!-- новый кредит -->
+<div class="sheet" id="crSh"><div class="pan">
+  <div class="ph"><b>Новый кредит</b><button class="ic" data-x>✕</button></div>
+  <label>Название (уникальное)</label><input id="crName" placeholder="например: Каспи кредит">
+  <label>Кредитор</label><input id="crBank" placeholder="банк или организация">
+  <label>Вид</label><select id="crKind"><option>Банк</option><option>Рассрочка</option><option>Ломбард</option><option>МФО</option></select>
+  <label>Сумма кредита, ₸</label><input class="amt" id="crAmt" inputmode="decimal" placeholder="0 ₸">
+  <label>Ставка ГЭСВ, %</label><input id="crRate" inputmode="decimal" placeholder="необязательно">
+  <label>Платёж в месяц, ₸</label><input id="crPay" inputmode="decimal">
+  <label>День платежа (1–31)</label><input id="crDay" inputmode="numeric">
+  <label>Деньги пришли на счёт</label><select id="crAcc"></select>
+  <button class="go" id="crSend">Добавить кредит</button>
+  <div class="msg" id="crMsg"></div>
 </div></div>
 
 <!-- оплата платежа -->
@@ -158,7 +174,7 @@ const cfg=()=>({u:L("u"),k:L("k")});
 const live=()=>cfg().u&&cfg().k;
 async function api(extra){const{u,k}=cfg();const r=await fetch(u+"?token="+encodeURIComponent(k)+(extra||""));return r.json()}
 async function post(body){const{u,k}=cfg();const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:k},body))});const j=await r.json();if(j.error)throw new Error(errText(j.error));return j}
-function errText(e){return({forbidden:"ключ не подходит",amount:"введите сумму",changed:"запись уже изменилась, обновите",row:"запись не найдена","unknown payment":"платёж не найден в таблице"})[e]||e}
+function errText(e){return({forbidden:"ключ не подходит",amount:"введите сумму",changed:"запись уже изменилась, обновите",row:"запись не найдена","unknown payment":"платёж не найден в таблице",exists:"кредит с таким названием уже есть","name or amount":"введите название и сумму","no free row":"в листе «Кредиты» нет места"})[e]||e}
 function open(id){$(id).classList.add("on")}
 function close(id){$(id).classList.remove("on")}
 document.querySelectorAll(".sheet").forEach(s=>{s.addEventListener("click",e=>{if(e.target===s||e.target.hasAttribute("data-x"))s.classList.remove("on")})});
@@ -225,6 +241,7 @@ function applyType(){
   if(asSel){$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value))+(LISTS.deposits||[]).map(d=>`<option value="dep:${esc(d)}">💰 ${esc(d)}</option>`).join(""):opts(list)}
   $("who").placeholder=f.ph||(f.who==="credit"?"название кредита":"");
   $("msg").textContent="";
+  $("newCr").classList.toggle("hide",TYPE!=="Взял в долг");
 }
 $("acc").onchange=()=>{if(FORM[TYPE].who==="acc")applyType()};
 
@@ -248,6 +265,23 @@ $("send").onclick=async()=>{
     setTimeout(()=>{close("sheet");load()},700)}
   catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
   $("send").disabled=false};
+
+/* ---- новый кредит ---- */
+$("newCr").onclick=()=>{$("crAcc").innerHTML='<option value="">— не зачислять —</option>'+opts(LISTS.accounts,$("acc").value);$("crMsg").textContent="";open("crSh")};
+$("crSend").onclick=async()=>{
+  const n=x=>parseFloat(($(x).value||"").replace(/\s/g,"").replace(",","."))||0;
+  const warn=t=>{$("crMsg").style.color="var(--org)";$("crMsg").textContent=t};
+  const name=$("crName").value.trim(),amount=n("crAmt");
+  if(!name){warn("Введите название");return}
+  if(!amount){warn("Введите сумму кредита");return}
+  if(!live()){warn("Сначала подключите таблицу (⚙︎)");return}
+  $("crSend").disabled=true;
+  try{await post({action:"newcredit",name,creditor:$("crBank").value.trim(),kind:$("crKind").value,amount,rate:n("crRate"),payment:n("crPay"),day:n("crDay"),account:$("crAcc").value});
+    $("crMsg").style.color="var(--grn)";$("crMsg").textContent="✓ Кредит добавлен";
+    ["crName","crBank","crAmt","crRate","crPay","crDay"].forEach(i=>$(i).value="");
+    setTimeout(()=>{close("crSh");close("sheet");load()},800)}
+  catch(e){$("crMsg").style.color="var(--red)";$("crMsg").textContent="Не записалось: "+e.message}
+  $("crSend").disabled=false};
 
 /* ---- оплата платежа ---- */
 const KIND={credit:"Кредит — запишется как «Платёж по кредиту»",mandatory:"Обязательный платёж — запишется как расход",loan:"Заём — запишется как «Платежи за займы»",other:""};
