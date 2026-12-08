@@ -234,11 +234,12 @@ function applyType(){
   const f=FORM[TYPE],oldAcc=$("acc").value;
   $("lCat").classList.toggle("hide",!f.cat);$("cat").classList.toggle("hide",!f.cat);
   if(f.cat)$("cat").innerHTML=opts(catsFor(TYPE));
-  $("acc").innerHTML=opts(LISTS.accounts,oldAcc);$("lAcc").textContent=f.accL;$("lWho").textContent=f.whoL;
+  const isTr=TYPE==="Перевод между счетами",deps=isTr?(LISTS.deposits||[]):[];
+  $("acc").innerHTML=opts(LISTS.accounts,oldAcc)+deps.map(d=>`<option value="dep:${esc(d)}"${"dep:"+d===oldAcc?" selected":""}>💰 ${esc(d)}</option>`).join("");$("lAcc").textContent=f.accL;$("lWho").textContent=f.whoL;
   const sel=f.who==="credit"||f.who==="acc",list=f.who==="credit"?(LISTS.credits||[]):(LISTS.accounts||[]);
   const asSel=sel&&list.length>0;
   $("whoSel").classList.toggle("hide",!asSel);$("who").classList.toggle("hide",asSel);
-  if(asSel){$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value))+(LISTS.deposits||[]).map(d=>`<option value="dep:${esc(d)}">💰 ${esc(d)}</option>`).join(""):opts(list)}
+  if(asSel){const fromDep=$("acc").value.startsWith("dep:");$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value))+(fromDep?"":(LISTS.deposits||[]).map(d=>`<option value="dep:${esc(d)}">💰 ${esc(d)}</option>`).join("")):opts(list)}
   $("who").placeholder=f.ph||(f.who==="credit"?"название кредита":"");
   $("msg").textContent="";
   $("newCr").classList.toggle("hide",TYPE!=="Взял в долг");
@@ -260,7 +261,8 @@ $("send").onclick=async()=>{
   if(TYPE==="Перевод между счетами"&&who===$("acc").value){warn("Счета «откуда» и «куда» совпадают");return}
   if(!live()){warn("Сначала подключите таблицу (⚙︎)");return}
   $("send").disabled=true;
-  try{await post({type:isDep?"В накопления":TYPE,category:f.cat?$("cat").value:"",amount,account:$("acc").value,who:isDep?who.slice(4):who,note:$("note").value});
+  try{const fromDep=TYPE==="Перевод между счетами"&&$("acc").value.startsWith("dep:");
+    await post(fromDep?{type:"Из накоплений",category:"",amount,account:who,who:$("acc").value.slice(4),note:$("note").value}:{type:isDep?"В накопления":TYPE,category:f.cat?$("cat").value:"",amount,account:$("acc").value,who:isDep?who.slice(4):who,note:$("note").value});
     $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано";$("amt").value="";$("who").value="";$("note").value="";
     setTimeout(()=>{close("sheet");load()},700)}
   catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
