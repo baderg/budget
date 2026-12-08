@@ -57,8 +57,8 @@ display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #fe
 .pan{background:var(--card2);width:100%;max-width:460px;margin:0 auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ph b{font-size:18px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#061c24;border-radius:14px;padding:4px;margin:10px 0 14px}
-.seg button{background:none;border:0;color:var(--mut);padding:9px 2px;border-radius:11px;font-size:13px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#061c24;border-radius:14px;padding:4px;margin:10px 0 14px}
+.seg button{background:none;border:0;color:var(--mut);padding:9px 1px;border-radius:11px;font-size:12px;font-weight:600}
 .seg button.on{background:var(--blue);color:#fff}
 label{display:block;color:var(--mut);font-size:12px;margin:10px 2px 4px}
 input,select{width:100%;background:#061c24;border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:13px 14px;font-size:16px}
@@ -209,7 +209,8 @@ const FORM={
  "Расход":{cat:1,accL:"С какого счёта",whoL:"Кому / что",who:"text",ph:"необязательно"},
  "Доход":{cat:1,accL:"На какой счёт пришло",whoL:"От кого / что",who:"text",ph:"необязательно"},
  "Платёж по кредиту":{cat:0,accL:"С какого счёта",whoL:"Какой кредит",who:"credit",req:1},
- "Перевод между счетами":{cat:0,accL:"Откуда",whoL:"Куда",who:"acc",req:1}
+ "Перевод между счетами":{cat:0,accL:"Откуда",whoL:"Куда",who:"acc",req:1},
+ "Взял в долг":{cat:0,accL:"На какой счёт пришли деньги",whoL:"У кого / какой кредит",who:"text",ph:"имя или название кредита",req:1}
 };
 const catsFor=t=>t==="Доход"?(LISTS.income_categories||INCOME_CATS):(LISTS.expense_categories||(LISTS.categories||[]).filter(c=>!INCOME_CATS.includes(c)));
 function fill(l){LISTS=l;$("names").innerHTML=opts(l.names);applyType()}
@@ -228,7 +229,7 @@ function applyType(){
 $("acc").onchange=()=>{if(FORM[TYPE].who==="acc")applyType()};
 
 /* ---- новая запись ---- */
-["Расход","Доход","Платёж по кредиту","Перевод между счетами"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
+["Расход","Доход","Платёж по кредиту","Перевод между счетами","Взял в долг"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t==="Взял в долг"?"В долг":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
 $("fab").onclick=()=>{$("msg").textContent="";open("sheet");setTimeout(()=>$("amt").focus(),150)};
 $("send").onclick=async()=>{
   const f=FORM[TYPE];
@@ -237,7 +238,7 @@ $("send").onclick=async()=>{
   const who=(whoEl.value||"").trim();
   const warn=t=>{$("msg").style.color="var(--org)";$("msg").textContent=t};
   if(!amount){warn("Введите сумму");return}
-  if(f.req&&!who){warn(TYPE==="Перевод между счетами"?"Укажите, куда перевод":"Укажите кредит");return}
+  if(f.req&&!who){warn(TYPE==="Перевод между счетами"?"Укажите, куда перевод":TYPE==="Взял в долг"?"Укажите, у кого взяли":"Укажите кредит");return}
   const isDep=TYPE==="Перевод между счетами"&&who.startsWith("dep:");
   if(TYPE==="Перевод между счетами"&&who===$("acc").value){warn("Счета «откуда» и «куда» совпадают");return}
   if(!live()){warn("Сначала подключите таблицу (⚙︎)");return}
