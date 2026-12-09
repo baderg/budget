@@ -101,6 +101,7 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
   <div class="sec"><span>Ближайшие платежи</span><small>нажмите, чтобы оплатить</small></div>
   <div id="payBar" class="hide"></div>
   <div id="pays"></div>
+  <div id="bizBox" class="hide"><div class="sec"><span>Затраты на дело</span><small id="bizSum"></small></div><div id="biz"></div></div>
   <div class="sec"><span>Последние операции</span></div>
   <div id="recent"><div class="note">загружаю…</div></div>
 </div>
@@ -202,6 +203,9 @@ function render(d,demo){
     $("balTx").innerHTML=`Сейчас: <b>${sg(b.now)} ₸</b><br><span style="font-weight:500">есть ${esc(b.have_t)} · закрыть ${esc(b.close_t)}</span><br>С поступлениями (+${esc(b.incoming_t)}): <b>${sg(b.after)} ₸</b>`}
   if(b&&b.total>0){const pc=Math.max(0,Math.min(100,Math.round(100*b.paid/b.total)));$("payBar").classList.remove("hide");
     $("payBar").innerHTML=`<div class="note" style="margin:2px 2px 8px">Закрыто ${pc}% · оплачено ${esc(b.paid_t)} из ${esc(b.total_t)} · <b>осталось ${esc(b.close_t)} ₸</b></div><div style="height:8px;border-radius:6px;background:#2a2f3a;margin:0 2px 12px;overflow:hidden"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#2fbf8f,#7be0b8)"></div></div>`}else $("payBar").classList.add("hide");
+  const bz=d.biz||[];$("bizBox").classList.toggle("hide",!(bz.length||(b&&b.biz_total>0)));
+  $("bizSum").textContent=b&&b.biz_total>0?`осталось ${b.biz_left_t} ₸ из ${b.biz_total_t}`:"";
+  $("biz").innerHTML=bz.length?bz.map(payRow).join(""):'<div class="pay"><span class="dot"></span><div class="n">Все затраты на дело оплачены 🎉</div></div>';
   const mv=d.motiv||[];$("waitBox").classList.toggle("hide",!(d.wait_text||mv.length));
   $("waitTx").textContent=d.wait_text||"";$("waitTx").classList.toggle("hide",!d.wait_text);
   $("motiv").innerHTML=mv.length?'<div class="note" style="margin-top:10px">Мотивация по договорам, 3 месяца вперёд</div>'+mv.map(x=>`<div class="pay"><span class="dot"></span><div class="n"><div>${esc(x.m)}</div><div class="d">договоров: ${esc(x.n)}</div></div><div class="a">${esc(x.sum)} ₸</div></div>`).join(""):"";
@@ -299,14 +303,15 @@ $("crSend").onclick=async()=>{
 
 /* ---- оплата платежа ---- */
 const KIND={credit:"Кредит — запишется как «Платёж по кредиту»",mandatory:"Обязательный платёж — запишется как расход",loan:"Заём — запишется как «Платежи за займы»",other:""};
-$("pays").onclick=e=>{
-  const el=e.target.closest("[data-p]");if(!el||!DATA)return;
-  PAY=DATA.payments[+el.dataset.p];
+function openPay(){
+  if(!PAY)return;
   $("payName").textContent=PAY.name;
   $("payInfo").textContent=[PAY.status,KIND[PAY.kind]||""].filter(Boolean).join(" · ");
   $("payAmt").value=Math.round(PAY.amount||0)||"";
   $("payAcc").innerHTML='<option value="">— не указан —</option>'+opts(LISTS.accounts,PAY.account);
-  $("payMsg").textContent="";open("paySh")};
+  $("payMsg").textContent="";open("paySh")}
+$("pays").onclick=e=>{const el=e.target.closest("[data-p]");if(!el||!DATA)return;PAY=DATA.payments[+el.dataset.p];openPay()};
+$("biz").onclick=e=>{const el=e.target.closest("[data-p]");if(!el||!DATA)return;PAY=(DATA.biz||[])[+el.dataset.p];openPay()};
 $("paySend").onclick=async()=>{
   const amount=parseFloat(($("payAmt").value||"").replace(/\s/g,"").replace(",","."));
   if(!amount){$("payMsg").style.color="var(--org)";$("payMsg").textContent="Введите сумму";return}
