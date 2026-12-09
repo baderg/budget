@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04161d">
@@ -225,15 +227,23 @@ async function loadRecent(){
   try{const j=await api("&action=recent");renderRecent(j.items||[])}catch(e){$("recent").innerHTML='<div class="note">не загрузилось</div>'}
 }
 
-async function load(){
+function readCache(){try{return JSON.parse(L("cache1"))}catch(e){return null}}
+function writeCache(d){S("cache1",JSON.stringify({s:d.s,r:d.r,l:d.l}))}
+async function load(fresh){
   DET=null;
   if(!live()){render(DEMO,true);banner("Демо-цифры · нажмите ⚙︎ и вставьте адрес и ключ");fill(LISTS_DEMO);renderRecent([]);return}
-  $("upd").textContent="обновляю…";
-  try{const d=await api();if(d.error){render(DEMO,true);banner("⚠️ Таблица не ответила: "+errText(d.error)+". Проверьте ключ в ⚙︎",true);return}
-    render(d,false);banner("")}
-  catch(e){render(DEMO,true);banner("⚠️ Нет связи с таблицей — проверьте интернет и адрес в ⚙︎",true);return}
-  loadRecent();
-  try{const l=await api("&action=lists");if(!l.error)fill(l)}catch(e){}
+  const c=(fresh||DATA)?null:readCache();
+  if(c&&c.s){render(c.s,false);renderRecent(c.r||[]);if(c.l)fill(c.l);$("upd").textContent="сохранённые данные · обновляю…"}
+  else $("upd").textContent="обновляю…";
+  try{
+    const d=await api("&action=all");
+    if(d.error){if(!c){render(DEMO,true)}banner("⚠️ Таблица не ответила: "+errText(d.error)+". Проверьте ключ в ⚙︎",true);return}
+    if(d.s){render(d.s,false);renderRecent(d.r||[]);if(d.l)fill(d.l);writeCache(d);banner("")}
+    else{render(d,false);banner("");loadRecent();try{const l=await api("&action=lists");if(!l.error)fill(l)}catch(e){}}
+  }catch(e){
+    if(c){banner("Нет связи с таблицей — показаны сохранённые цифры",true);$("upd").textContent="не обновилось · ↻"}
+    else{render(DEMO,true);banner("⚠️ Нет связи с таблицей — проверьте интернет и адрес в ⚙︎",true)}
+  }
 }
 function opts(a,sel){return (a||[]).map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("")}
 const INCOME_CATS=["Зарплата","Мотивация","Кешбэк","Проценты по депозиту","Прочий доход"];
@@ -280,7 +290,7 @@ $("send").onclick=async()=>{
   try{const fromDep=TYPE==="Перевод между счетами"&&$("acc").value.startsWith("dep:");
     await post(fromDep?{type:"Из накоплений",category:"",amount,account:who,who:$("acc").value.slice(4),note:$("note").value}:{type:isDep?"В накопления":TYPE,category:f.cat?$("cat").value:"",amount,account:$("acc").value,who:isDep?who.slice(4):who,note:$("note").value});
     $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано";$("amt").value="";$("who").value="";$("note").value="";
-    setTimeout(()=>{close("sheet");load()},700)}
+    setTimeout(()=>{close("sheet");load(true)},700)}
   catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
   $("send").disabled=false};
 
@@ -297,7 +307,7 @@ $("crSend").onclick=async()=>{
   try{await post({action:"newcredit",name,creditor:$("crBank").value.trim(),kind:$("crKind").value,amount,rate:n("crRate"),payment:n("crPay"),day:n("crDay"),account:$("crAcc").value});
     $("crMsg").style.color="var(--grn)";$("crMsg").textContent="✓ Кредит добавлен";
     ["crName","crBank","crAmt","crRate","crPay","crDay"].forEach(i=>$(i).value="");
-    setTimeout(()=>{close("crSh");close("sheet");load()},800)}
+    setTimeout(()=>{close("crSh");close("sheet");load(true)},800)}
   catch(e){$("crMsg").style.color="var(--red)";$("crMsg").textContent="Не записалось: "+e.message}
   $("crSend").disabled=false};
 
@@ -319,7 +329,7 @@ $("paySend").onclick=async()=>{
   $("paySend").disabled=true;
   try{await post({action:"pay",name:PAY.name,amount,account:$("payAcc").value});
     $("payMsg").style.color="var(--grn)";$("payMsg").textContent="✓ Отмечено оплаченным";
-    setTimeout(()=>{close("paySh");load()},700)}
+    setTimeout(()=>{close("paySh");load(true)},700)}
   catch(e){$("payMsg").style.color="var(--red)";$("payMsg").textContent="Не записалось: "+e.message}
   $("paySend").disabled=false};
 
@@ -329,7 +339,7 @@ $("recent").onclick=async e=>{
   const o=RECENT[+b.dataset.r];
   if(!confirm("Удалить запись?\n"+o.date+" · "+(o.category||o.who||o.type)+" · "+o.sum))return;
   b.textContent="…";
-  try{await post({action:"delete",row:o.row,amount:o.amount});load()}
+  try{await post({action:"delete",row:o.row,amount:o.amount});load(true)}
   catch(err){alert("Не удалилось: "+err.message);b.textContent="✕"}};
 
 /* ---- подробно ---- */
