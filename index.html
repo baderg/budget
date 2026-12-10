@@ -20,6 +20,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0b4252 0,va
 font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 110px}
 .wrap{max-width:460px;margin:0 auto;padding:14px 16px}
 .top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px;color:var(--mut);font-size:13px}
+.fxc{font-size:12px;font-weight:600;margin-left:6px;color:var(--mut)}.fxc .up{color:#52d391}.fxc .dn{color:#ff7b7b}
 .top b{color:var(--tx);font-size:16px}
 .ic{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:12px;width:38px;height:38px;font-size:17px}
 .alert{border-radius:18px;padding:13px 15px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;border:1px solid transparent}
@@ -85,7 +86,7 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><b>Мой бюджет</b><br><span id="upd" onclick="load()"></span></div><button class="ic" id="gear">⚙︎</button></div>
+  <div class="top"><div><b>Мой бюджет</b> <span class="fxc" id="fx"></span><br><span id="upd" onclick="load()"></span></div><button class="ic" id="gear">⚙︎</button></div>
   <div id="demo" class="demo" style="display:none"></div>
   <div id="alert" class="alert ok"><span>✅</span><span id="alertTx">Просрочек нет</span></div>
   <div class="hero" data-d="net">
@@ -204,7 +205,11 @@ function render(d,demo){
   {const r=+d.rate||+L("rate")||+L("fxr")||0;if(+d.rate)S("rate",String(d.rate));
    const u=(t,id)=>{const n=parseFloat(String(t||"").replace(/[−–]/g,"-").replace(/[^\d.,-]/g,"").replace(",","."));
      $(id).textContent=r&&isFinite(n)?(n<0?"−":"")+"≈ $"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
-   u(d.net_text,"netU");u(d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU")}
+   u(d.net_text,"netU");u(d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU")
+   {const c=d.rate_chg;if(typeof c==="number")S("rchg",String(c));const cc=typeof c==="number"?c:(L("rchg")!==""&&L("rchg")!=null&&!isNaN(+L("rchg"))?+L("rchg"):null);
+    const el=$("fx");if(r){let h="$ "+r.toFixed(1).replace(".",",");
+     if(cc!==null){const p=(Math.abs(cc)*100).toFixed(2).replace(".",",");h+=` <span class="${cc>=0?"up":"dn"}">${cc>=0?"▲ +":"▼ −"}${p}%</span>`}
+     el.innerHTML=h}else el.textContent=""}}
   const lv=d.alert_level||"ok";$("alert").className="alert "+lv;$("alert").firstElementChild.textContent=lv==="red"?"⚠️":lv==="orange"?"🔔":"✅";
   $("alertTx").textContent=(d.alert||"Просрочек нет").replace(/^⚠️\s*/,"");
   const b=d.bal;$("balBox").classList.toggle("hide",!b);
