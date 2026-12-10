@@ -95,7 +95,7 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
     <div class="free">🎯 Без кредитов: <b id="free">—</b></div>
   </div>
   <div class="grid">
-    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="usd" id="cashU"></span><span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
+    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="usd" id="cashU"></span><span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты, наличные и депозиты</div></div>
     <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="usd" id="expU"></span><span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
     <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="usd" id="credU"></span><span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
     <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="usd" id="oweU"></span><span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
@@ -201,12 +201,12 @@ function render(d,demo){
   DATA=d;
   $("net").textContent=d.net_text||"—";
   $("net").className="net "+(String(d.net_text||"").trim().match(/^[−-]/)?"neg":"pos");
-  $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
+  $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_dep_text||d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
   $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";$("trTile").hidden=!(+d.transit);$("tr").textContent=d.transit_text||"—";
   {const r=+d.rate||+L("rate")||+L("fxr")||0;if(+d.rate)S("rate",String(d.rate));
    const u=(t,id)=>{const n=parseFloat(String(t||"").replace(/[−–]/g,"-").replace(/[^\d.,-]/g,"").replace(",","."));
      $(id).textContent=r&&isFinite(n)?"≈ "+(n<0?"−":"")+"$"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
-   u(d.net_text,"netU");u(d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU");u(d.transit_text,"trU")
+   u(d.net_text,"netU");u(d.cash_dep_text||d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU");u(d.transit_text,"trU")
    {const chg=(k,v)=>{if(typeof v==="number")S(k,String(v));const x=typeof v==="number"?v:(L(k)!==""&&L(k)!=null&&!isNaN(+L(k))?+L(k):null);
       return x===null?"":` <span class="${x>=0?"up":"dn"}">${x>=0?"▲ +":"▼ −"}${(Math.abs(x)*100).toFixed(2).replace(".",",")}%</span>`};
     $("fx").innerHTML=r?"$ "+r.toFixed(1).replace(".",",")+chg("rchg",d.rate_chg):"";
@@ -365,7 +365,7 @@ $("recent").onclick=async e=>{
   catch(err){alert("Не удалилось: "+err.message);b.textContent="✕"}};
 
 /* ---- подробно ---- */
-const TITLES={net:"Чистый капитал",cash:"Деньги по счетам",expenses:"Расходы за месяц",credits:"Кредиты — остаток",iowe:"Я должен людям",transit:"Чужие деньги — передать"};
+const TITLES={net:"Чистый капитал",cash:"Деньги и депозиты",expenses:"Расходы за месяц",credits:"Кредиты — остаток",iowe:"Я должен людям",transit:"Чужие деньги — передать"};
 document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>showDet(el.dataset.d));
 async function showDet(k){
   $("detTitle").textContent=TITLES[k];$("detBody").innerHTML='<div class="note">загружаю…</div>';open("detSh");
@@ -381,7 +381,7 @@ async function showDet(k){
   if(list.length)h+=`<div class="tot"><span>Итого</span><span>${fmt(total)}</span></div>`;
   if(k==="cash"&&(DET.deposits||[]).length){
     const dl=DET.deposits,dt=dl.reduce((x,o)=>x+(o.sum||0),0);
-    h+=`<div class="note" style="margin-top:14px">Депозиты и накопления (в «Деньги» не входят)</div>`+dl.map(o=>`<div class="row"><div class="n" style="flex:1"><div>${esc(o.name)}</div>${o.sub?`<div class="d">${esc(o.sub)}</div>`:""}</div><div class="a">${esc(o.text)}</div></div>`).join("")+`<div class="tot"><span>Итого депозиты</span><span>${fmt(dt)}</span></div>`;
+    h+=`<div class="note" style="margin-top:14px">Депозиты и накопления</div>`+dl.map(o=>`<div class="row"><div class="n" style="flex:1"><div>${esc(o.name)}</div>${o.sub?`<div class="d">${esc(o.sub)}</div>`:""}</div><div class="a">${esc(o.text)}</div></div>`).join("")+`<div class="tot"><span>Итого депозиты</span><span>${fmt(dt)}</span></div><div class="tot"><span>Всего с депозитами</span><span>${fmt(total+dt)}</span></div>`;
   }
   if(k==="expenses"&&DET.expenses_note)h+=`<div class="note">${esc(DET.expenses_note)}</div>`;
   $("detBody").innerHTML=h;
