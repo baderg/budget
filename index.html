@@ -371,6 +371,10 @@ async function showDet(k){
   if(k==="expenses")h+=`<div class="note">Месяц ${esc(DET.month)}</div>`;
   h+=list.length?list.map(o=>`<div class="row"><div class="n" style="flex:1"><div>${esc(o.name)}</div>${o.sub||o.status?`<div class="d">${esc([o.sub,o.status].filter(Boolean).join(" · "))}</div>`:""}${k==="expenses"||k==="credits"||k==="iowe"?`<div class="bar"><i style="width:${Math.round(Math.abs(o.sum)/max*100)}%"></i></div>`:""}</div><div class="a${o.sum<0?" neg":""}">${esc(o.text)}</div></div>`).join(""):'<div class="note">Нет данных</div>';
   if(list.length)h+=`<div class="tot"><span>Итого</span><span>${fmt(total)}</span></div>`;
+  if(k==="cash"&&(DET.deposits||[]).length){
+    const dl=DET.deposits,dt=dl.reduce((x,o)=>x+(o.sum||0),0);
+    h+=`<div class="note" style="margin-top:14px">Депозиты и накопления (в «Деньги» не входят)</div>`+dl.map(o=>`<div class="row"><div class="n" style="flex:1"><div>${esc(o.name)}</div>${o.sub?`<div class="d">${esc(o.sub)}</div>`:""}</div><div class="a">${esc(o.text)}</div></div>`).join("")+`<div class="tot"><span>Итого депозиты</span><span>${fmt(dt)}</span></div>`;
+  }
   if(k==="expenses"&&DET.expenses_note)h+=`<div class="note">${esc(DET.expenses_note)}</div>`;
   $("detBody").innerHTML=h;
 }
