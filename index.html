@@ -101,11 +101,11 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:16p
     <div class="free">🎯 Без кредитов: <b id="free">—</b></div>
   </div>
   <div class="grid">
-    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="usd" id="cashU"></span><span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты, наличные и депозиты</div></div>
+    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="usd" id="cashU"></span><span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">с депозитами</div></div>
     <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="usd" id="expU"></span><span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
     <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="usd" id="credU"></span><span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
     <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="usd" id="oweU"></span><span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
-    <div class="t" data-d="contracts" style="grid-column:1/-1"><div class="lbl">Договоры <span class="more">›</span></div><div class="s" style="margin-top:6px">статусы, даты, суммы, мотивация</div></div>
+    <div class="t" data-d="contracts" style="grid-column:1/-1"><div class="lbl">Договоры <span class="usd" id="conInfo" style="font-weight:700;color:var(--tx);font-size:13px"></span><span class="more">›</span></div></div>
     <div class="t" data-d="transit" id="trTile" style="grid-column:1/-1" hidden><div class="lbl">Транзит · чужие деньги <span class="usd" id="trU"></span><span class="more">›</span></div><div class="v" id="tr">—</div><div class="s">нужно передать</div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
@@ -209,7 +209,7 @@ function render(d,demo){
   $("net").textContent=d.net_text||"—";
   $("net").className="net "+(String(d.net_text||"").trim().match(/^[−-]/)?"neg":"pos");
   $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_dep_text||d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
-  $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";$("trTile").hidden=!(+d.transit);$("tr").textContent=d.transit_text||"—";
+  $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";$("conInfo").textContent=d.contracts?d.contracts.n+" · "+d.contracts.text:"";$("trTile").hidden=!(+d.transit);$("tr").textContent=d.transit_text||"—";
   {const r=+d.rate||+L("rate")||+L("fxr")||0;if(+d.rate)S("rate",String(d.rate));
    const u=(t,id)=>{const n=parseFloat(String(t||"").replace(/[−–]/g,"-").replace(/[^\d.,-]/g,"").replace(",","."));
      $(id).textContent=r&&isFinite(n)?"≈ "+(n<0?"−":"")+"$"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
