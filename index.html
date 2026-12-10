@@ -38,6 +38,7 @@ font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:1
 .t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;cursor:pointer}
 .t:active,.hero:active,.pay.tap:active{transform:scale(.98)}
 .t .v{font-size:19px;font-weight:700;margin-top:4px}
+.usd{font-size:11px;font-weight:500;color:var(--mut);margin-top:1px;min-height:0}.usd:empty{display:none}.usd.hu{color:#bfe9f1;font-size:13px;margin:0 0 2px}
 .t .s{font-size:12px;color:var(--mut);margin-top:2px}
 .sec{margin:18px 4px 8px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
 .sec small{text-transform:none;letter-spacing:0}
@@ -89,14 +90,14 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
   <div id="alert" class="alert ok"><span>✅</span><span id="alertTx">Просрочек нет</span></div>
   <div class="hero" data-d="net">
     <div class="lbl">Чистый капитал <span class="more">›</span></div>
-    <div id="net" class="net neg">—</div>
+    <div id="net" class="net neg">—</div><div class="usd hu" id="netU"></div>
     <div class="free">🎯 Без кредитов: <b id="free">—</b></div>
   </div>
   <div class="grid">
-    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
-    <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
-    <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
-    <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
+    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="more">›</span></div><div class="v" id="cash">—</div><div class="usd" id="cashU"></div><div class="s">карты и наличные</div></div>
+    <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="more">›</span></div><div class="v" id="exp">—</div><div class="usd" id="expU"></div><div class="s" id="inc">за месяц</div></div>
+    <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="more">›</span></div><div class="v" id="cred">—</div><div class="usd" id="credU"></div><div class="s">остаток долга</div></div>
+    <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="more">›</span></div><div class="v" id="owe">—</div><div class="usd" id="oweU"></div><div class="s">частные долги</div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
   <div id="waitBox" class="hide"><div class="sec"><span>Ждём получить</span><small id="waitSum"></small></div><div id="waitTx" class="note"></div><div id="motiv"></div></div>
@@ -191,12 +192,19 @@ function payRow(p,i){
   const st=p.status||"",red=/🔴|просроч/i.test(st),org=/🟠|сегодня|через/i.test(st);
   return `<div class="pay tap" data-p="${i}"><span class="dot ${red?'red':org?'org':''}"></span><div class="n"><div>${esc(p.name)}</div><div class="d">${esc(st||p.date)}</div></div><div class="a">${esc(p.sum)}</div></div>`}
 
+async function fx(){try{if(Date.now()-(+L("fxt")||0)<216e5&&+L("fxr"))return;
+  const j=await (await fetch("https://open.er-api.com/v6/latest/USD")).json();const k=j&&j.rates&&j.rates.KZT;
+  if(k>0){S("fxr",String(k));S("fxt",String(Date.now()));if(DATA)render(DATA,false)}}catch(e){}}
 function render(d,demo){
   DATA=d;
   $("net").textContent=d.net_text||"—";
   $("net").className="net "+(String(d.net_text||"").trim().match(/^[−-]/)?"neg":"pos");
   $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
   $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";
+  {const r=+d.rate||+L("rate")||+L("fxr")||0;if(+d.rate)S("rate",String(d.rate));
+   const u=(t,id)=>{const n=parseFloat(String(t||"").replace(/[−–]/g,"-").replace(/[^\d.,-]/g,"").replace(",","."));
+     $(id).textContent=r&&isFinite(n)?(n<0?"−":"")+"≈ $"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
+   u(d.net_text,"netU");u(d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU")}
   const lv=d.alert_level||"ok";$("alert").className="alert "+lv;$("alert").firstElementChild.textContent=lv==="red"?"⚠️":lv==="orange"?"🔔":"✅";
   $("alertTx").textContent=(d.alert||"Просрочек нет").replace(/^⚠️\s*/,"");
   const b=d.bal;$("balBox").classList.toggle("hide",!b);
@@ -366,7 +374,7 @@ $("gear").onclick=()=>{$("url").value=L("u");$("key").value=L("k");open("cfg")};
 $("save").onclick=()=>{S("u",$("url").value.trim());S("k",$("key").value.trim());close("cfg");load()};
 
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
-applyType();load();
+applyType();load();fx();
 </script>
 </body>
 </html>
