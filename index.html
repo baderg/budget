@@ -61,7 +61,7 @@ display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #fe
 .pan{background:var(--card2);width:100%;max-width:460px;margin:0 auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ph b{font-size:18px}
-.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#061c24;border-radius:14px;padding:4px;margin:10px 0 14px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#061c24;border-radius:14px;padding:4px;margin:10px 0 14px}
 .seg button{background:none;border:0;color:var(--mut);padding:9px 0;border-radius:11px;font-size:11px;font-weight:600}
 .seg button.on{background:var(--blue);color:#fff}
 label{display:block;color:var(--mut);font-size:12px;margin:10px 2px 4px}
@@ -98,6 +98,7 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
     <div class="t" data-d="cash"><div class="lbl">Деньги <span class="usd" id="cashU"></span><span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
     <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="usd" id="expU"></span><span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
     <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="usd" id="credU"></span><span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
+    <div class="t" data-d="transit" id="trTile" style="grid-column:1/-1" hidden><div class="lbl">Транзит · чужие деньги <span class="usd" id="trU"></span><span class="more">›</span></div><div class="v" id="tr">—</div><div class="s">нужно передать</div></div>
     <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="usd" id="oweU"></span><span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
@@ -201,11 +202,11 @@ function render(d,demo){
   $("net").textContent=d.net_text||"—";
   $("net").className="net "+(String(d.net_text||"").trim().match(/^[−-]/)?"neg":"pos");
   $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
-  $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";
+  $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";$("trTile").hidden=!(+d.transit);$("tr").textContent=d.transit_text||"—";
   {const r=+d.rate||+L("rate")||+L("fxr")||0;if(+d.rate)S("rate",String(d.rate));
    const u=(t,id)=>{const n=parseFloat(String(t||"").replace(/[−–]/g,"-").replace(/[^\d.,-]/g,"").replace(",","."));
      $(id).textContent=r&&isFinite(n)?"≈ "+(n<0?"−":"")+"$"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
-   u(d.net_text,"netU");u(d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU")
+   u(d.net_text,"netU");u(d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU");u(d.transit_text,"trU")
    {const chg=(k,v)=>{if(typeof v==="number")S(k,String(v));const x=typeof v==="number"?v:(L(k)!==""&&L(k)!=null&&!isNaN(+L(k))?+L(k):null);
       return x===null?"":` <span class="${x>=0?"up":"dn"}">${x>=0?"▲ +":"▼ −"}${(Math.abs(x)*100).toFixed(2).replace(".",",")}%</span>`};
     $("fx").innerHTML=r?"$ "+r.toFixed(1).replace(".",",")+chg("rchg",d.rate_chg):"";
@@ -267,10 +268,13 @@ const FORM={
  "Платёж по кредиту":{cat:0,accL:"С какого счёта",whoL:"Какой кредит",who:"credit",req:1},
  "Перевод между счетами":{cat:0,accL:"Откуда",whoL:"Куда",who:"acc",req:1},
  "Обмен":{cat:0,accL:"Откуда (счёт)",whoL:"Куда (счёт)",who:"acc",req:1},
- "Взял в долг":{cat:0,accL:"На какой счёт пришли деньги",whoL:"У кого / какой кредит",who:"text",ph:"имя или название кредита",req:1}
+ "Взял в долг":{cat:0,accL:"На какой счёт пришли деньги",whoL:"У кого / какой кредит",who:"text",ph:"имя или название кредита",req:1},
+ "Принял для передачи":{cat:0,accL:"На какой счёт пришло",whoL:"Чьи деньги (кому передать)",who:"text",ph:"имя",req:1},
+ "Передал дальше":{cat:0,accL:"С какого счёта",whoL:"Кому передал (чьи были)",who:"text",ph:"имя",req:1}
 };
+const TRT=t=>t==="Принял для передачи"||t==="Передал дальше";
 const catsFor=t=>t==="Доход"?(LISTS.income_categories||INCOME_CATS):(LISTS.expense_categories||(LISTS.categories||[]).filter(c=>!INCOME_CATS.includes(c)));
-function fill(l){LISTS=l;$("names").innerHTML=opts(l.names);applyType()}
+function fill(l){LISTS=l;applyType()}
 function applyType(){
   const f=FORM[TYPE],oldAcc=$("acc").value;
   $("lCat").classList.toggle("hide",!f.cat);$("cat").classList.toggle("hide",!f.cat);
@@ -281,6 +285,7 @@ function applyType(){
   const asSel=sel&&list.length>0;
   $("whoSel").classList.toggle("hide",!asSel);$("who").classList.toggle("hide",asSel);
   if(asSel){const fromDep=$("acc").value.startsWith("dep:");$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value))+(fromDep||TYPE==="Обмен"?"":(LISTS.deposits||[]).map(d=>`<option value="dep:${esc(d)}">💰 ${esc(d)}</option>`).join("")):opts(list)}
+  $("names").innerHTML=opts(TRT(TYPE)?(LISTS.transit||[]):LISTS.names);
   $("who").placeholder=f.ph||(f.who==="credit"?"название кредита":"");
   $("note").placeholder=TYPE==="Обмен"?"с кем обмен (имя)":"необязательно";
   $("msg").textContent="";
@@ -289,7 +294,7 @@ function applyType(){
 $("acc").onchange=()=>{if(FORM[TYPE].who==="acc")applyType()};
 
 /* ---- новая запись ---- */
-["Расход","Доход","Платёж по кредиту","Перевод между счетами","Обмен","Взял в долг"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t==="Взял в долг"?"В долг":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
+["Расход","Доход","Платёж по кредиту","Перевод между счетами","Обмен","Взял в долг","Принял для передачи","Передал дальше"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t==="Взял в долг"?"В долг":t==="Принял для передачи"?"Принял чужое":t==="Передал дальше"?"Передал":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
 $("fab").onclick=()=>{$("msg").textContent="";open("sheet");setTimeout(()=>$("amt").focus(),150)};
 $("send").onclick=async()=>{
   const f=FORM[TYPE];
@@ -298,7 +303,7 @@ $("send").onclick=async()=>{
   const who=(whoEl.value||"").trim();
   const warn=t=>{$("msg").style.color="var(--org)";$("msg").textContent=t};
   if(!amount){warn("Введите сумму");return}
-  if(f.req&&!who){warn(TYPE==="Перевод между счетами"||TYPE==="Обмен"?"Укажите, куда":TYPE==="Взял в долг"?"Укажите, у кого взяли":"Укажите кредит");return}
+  if(f.req&&!who){warn(TYPE==="Перевод между счетами"||TYPE==="Обмен"?"Укажите, куда":TRT(TYPE)?"Укажите, чьи это деньги":TYPE==="Взял в долг"?"Укажите, у кого взяли":"Укажите кредит");return}
   const isDep=TYPE==="Перевод между счетами"&&who.startsWith("dep:");
   if((TYPE==="Перевод между счетами"||TYPE==="Обмен")&&who===$("acc").value){warn("Счета «откуда» и «куда» совпадают");return}
   if(TYPE==="Обмен"&&!$("note").value.trim()){warn("Укажите, с кем обмен (в заметке)");return}
@@ -360,7 +365,7 @@ $("recent").onclick=async e=>{
   catch(err){alert("Не удалилось: "+err.message);b.textContent="✕"}};
 
 /* ---- подробно ---- */
-const TITLES={net:"Чистый капитал",cash:"Деньги по счетам",expenses:"Расходы за месяц",credits:"Кредиты — остаток",iowe:"Я должен людям"};
+const TITLES={net:"Чистый капитал",cash:"Деньги по счетам",expenses:"Расходы за месяц",credits:"Кредиты — остаток",iowe:"Я должен людям",transit:"Чужие деньги — передать"};
 document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>showDet(el.dataset.d));
 async function showDet(k){
   $("detTitle").textContent=TITLES[k];$("detBody").innerHTML='<div class="note">загружаю…</div>';open("detSh");
