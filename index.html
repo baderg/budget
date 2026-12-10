@@ -180,6 +180,7 @@ const $=i=>document.getElementById(i);
 const L=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
 const S=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mln=n=>n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" млн ₸":fmt(n);
 const fmt=n=>(n<0?"−":"")+Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸";
 const DEMO={net_short:"−60,3",net_text:"−60 319 015 ₸",debt_free:"октябрь 2031",cash_text:"365 116 ₸",expenses_text:"414 382 ₸",
 credits_text:"41 277 548 ₸",iowe_text:"19 406 583 ₸",alert:"🔥 высокий приоритет: 4 177 691 ₸",alert_level:"orange",
@@ -209,7 +210,7 @@ function render(d,demo){
   $("net").textContent=d.net_text||"—";
   $("net").className="net "+(String(d.net_text||"").trim().match(/^[−-]/)?"neg":"pos");
   $("free").textContent=d.debt_free||"—";$("cash").textContent=d.cash_dep_text||d.cash_text||"—";$("exp").textContent=d.expenses_text||"—";
-  $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";$("conInfo").textContent=d.contracts?d.contracts.n+" · "+d.contracts.text:"";$("trTile").hidden=!(+d.transit);$("tr").textContent=d.transit_text||"—";
+  $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";$("conInfo").textContent=d.contracts?d.contracts.n+" · "+mln(d.contracts.sum)+" · мотивация "+mln(d.contracts.mot||0):"";$("trTile").hidden=!(+d.transit);$("tr").textContent=d.transit_text||"—";
   {const r=+d.rate||+L("rate")||+L("fxr")||0;if(+d.rate)S("rate",String(d.rate));
    const u=(t,id)=>{const n=parseFloat(String(t||"").replace(/[−–]/g,"-").replace(/[^\d.,-]/g,"").replace(",","."));
      $(id).textContent=r&&isFinite(n)?"≈ "+(n<0?"−":"")+"$"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
