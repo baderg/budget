@@ -72,6 +72,12 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
 .msg{text-align:center;margin-top:10px;font-size:14px;min-height:18px}
 .demo{background:#ffffff10;border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut);margin:0 2px 12px;text-align:center}
 .demo.err{background:#4a1822;color:#ffd6db}
+.cf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.cf button{background:#061c24;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600}.cf button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cs div{background:#061c24;border-radius:12px;padding:9px 11px;font-size:12px;color:var(--mut)}.cs b{display:block;color:var(--tx);font-size:15px;margin-top:2px}
+details.cd{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px}details.cd summary{list-style:none;padding:11px 13px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}details.cd summary::-webkit-details-marker{display:none}
+.cd .nm{font-weight:600}.cd .sb{font-size:12px;color:var(--mut);margin-top:3px}.cd .am{font-weight:700;text-align:right;white-space:nowrap}.cd .am small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.bd{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:6px;background:#ffffff14;color:var(--mut)}.bd.g{background:#34d6a02a;color:var(--grn)}.bd.o{background:#ffa24a2a;color:var(--org)}
+.cd .kv{padding:2px 13px 11px;border-top:1px solid var(--line)}.cd .kv div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px;border-bottom:1px dashed #164150}.cd .kv div:last-child{border:0}.cd .kv span:first-child{color:var(--mut)}.cd .kv span:last-child{text-align:right;font-weight:600}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .n{min-width:0}.row .n div:first-child{font-weight:600}
@@ -99,6 +105,7 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
     <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="usd" id="expU"></span><span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
     <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="usd" id="credU"></span><span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
     <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="usd" id="oweU"></span><span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
+    <div class="t" data-d="contracts" style="grid-column:1/-1"><div class="lbl">Договоры <span class="more">›</span></div><div class="s" style="margin-top:6px">статусы, даты, суммы, мотивация</div></div>
     <div class="t" data-d="transit" id="trTile" style="grid-column:1/-1" hidden><div class="lbl">Транзит · чужие деньги <span class="usd" id="trU"></span><span class="more">›</span></div><div class="v" id="tr">—</div><div class="s">нужно передать</div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
@@ -367,7 +374,33 @@ $("recent").onclick=async e=>{
 /* ---- подробно ---- */
 const TITLES={net:"Чистый капитал",cash:"Деньги и депозиты",expenses:"Расходы за месяц",credits:"Кредиты — остаток",iowe:"Я должен людям",transit:"Чужие деньги — передать"};
 document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>showDet(el.dataset.d));
+let CON=null,CONF="Все";
+const CONFIELDS=[["№ договора","no"],["КСЖ","ksj"],["Тип","type"],["Из какой КСЖ","from"],["Сдача на расторжение","cancelDate"],["Статус расторжения","cancelStatus"],["Заявка в ЕНПФ","enpf"],["Перевод из ЕНПФ","enpfDate"],["Сумма договора","sum",1],["% единовременной","pct"],["Единовр. по расчёту","lump",1],["Удержано из выплаты","held",1],["Клиенту к получению","lumpNet",1],["Дата выплаты клиенту","lumpDate"],["Статус выплаты","lumpStatus"],["% мотивации","mPct"],["Мотивация","mot",1],["Плановая дата мотивации","motDate"],["Мотивация получена","motGot"],["Примечание","note"]];
+const dparse=t=>{const m=String(t||"").match(/(\d+)\.(\d+)\.(\d+)/);return m?+m[3]*1e4+ +m[2]*100+ +m[1]:0};
+function renderCon(){
+  const all=CON.items,list=all.filter(c=>!c.summary);
+  const pend=all.filter(c=>c.motNum>0&&!c.motDone);
+  const flt={"Все":()=>1,"Плановые":c=>/план/i.test(c.status),"Действующие":c=>/действ/i.test(c.status),"Ждут мотивацию":c=>c.motNum>0&&!c.motDone}[CONF];
+  const rows=list.filter(flt).sort((a,b)=>dparse(b.date)-dparse(a.date));
+  let h=`<div class="cs"><div>Договоров<b>${list.length}</b></div><div>Сумма договоров<b>${fmt(list.reduce((x,c)=>x+c.sumNum,0))}</b></div><div>Плановых<b>${list.filter(c=>/план/i.test(c.status)).length}</b></div><div>Мотивация к получению<b>${fmt(pend.reduce((x,c)=>x+c.motNum,0))}</b></div></div>`;
+  h+='<div class="cf">'+["Все","Плановые","Действующие","Ждут мотивацию"].map(f=>`<button data-cf="${f}"${f===CONF?' class="on"':""}>${f}</button>`).join("")+"</div>";
+  h+=rows.length?rows.map(c=>{
+    const bc=/действ/i.test(c.status)?"g":/план/i.test(c.status)?"o":"";
+    const kv=CONFIELDS.filter(f=>c[f[1]]).map(f=>`<div><span>${f[0]}</span><span>${esc(c[f[1]])}${f[2]?" ₸":""}</span></div>`).join("");
+    return `<details class="cd"><summary><div><div class="nm">${esc(c.client)}</div><div class="sb">${esc(c.date)} · ${esc(c.ksj)}<span class="bd ${bc}">${esc(c.status)}</span></div></div><div class="am">${esc(c.sum)} ₸${c.mot&&c.mot!=="0"?`<small>мотивация ${esc(c.mot)} ₸</small>`:""}</div></summary><div class="kv">${kv}</div></details>`}).join(""):'<div class="note">Нет договоров</div>';
+  const sm=all.find(c=>c.summary);
+  if(sm)h+=`<div class="note">${esc(sm.client)}: ${esc(sm.mot)} ₸${sm.motDate?" · "+esc(sm.motDate):""}</div>`;
+  $("detBody").innerHTML=h;
+  $("detBody").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{CONF=b.dataset.cf;renderCon()});
+}
+async function showContracts(){
+  $("detTitle").textContent="Договоры";$("detBody").innerHTML='<div class="note">загружаю…</div>';open("detSh");
+  if(!live()){$("detBody").innerHTML='<div class="note">Подключите таблицу (⚙︎), чтобы видеть договоры</div>';return}
+  try{const j=await api("&action=contracts");if(j.error)throw new Error(errText(j.error));CON=j;renderCon()}
+  catch(e){$("detBody").innerHTML='<div class="note">Не загрузилось: '+esc(e.message)+'</div>'}
+}
 async function showDet(k){
+  if(k==="contracts")return showContracts();
   $("detTitle").textContent=TITLES[k];$("detBody").innerHTML='<div class="note">загружаю…</div>';open("detSh");
   if(!live()){$("detBody").innerHTML='<div class="note">Подключите таблицу (⚙︎), чтобы видеть подробности</div>';return}
   try{if(!DET){DET=await api("&action=details");if(DET.error)throw new Error(errText(DET.error))}}
