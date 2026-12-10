@@ -62,7 +62,7 @@ display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #fe
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ph b{font-size:18px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#061c24;border-radius:14px;padding:4px;margin:10px 0 14px}
-.seg button{background:none;border:0;color:var(--mut);padding:9px 0;border-radius:11px;font-size:11px;font-weight:600}
+.seg button{background:none;border:0;color:var(--mut);padding:9px 0;border-radius:11px;font-size:10px;white-space:nowrap;font-weight:600}
 .seg button.on{background:var(--blue);color:#fff}
 label{display:block;color:var(--mut);font-size:12px;margin:10px 2px 4px}
 input,select{width:100%;background:#061c24;border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:13px 14px;font-size:16px}
@@ -98,8 +98,8 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
     <div class="t" data-d="cash"><div class="lbl">Деньги <span class="usd" id="cashU"></span><span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
     <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="usd" id="expU"></span><span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
     <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="usd" id="credU"></span><span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
-    <div class="t" data-d="transit" id="trTile" style="grid-column:1/-1" hidden><div class="lbl">Транзит · чужие деньги <span class="usd" id="trU"></span><span class="more">›</span></div><div class="v" id="tr">—</div><div class="s">нужно передать</div></div>
     <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="usd" id="oweU"></span><span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
+    <div class="t" data-d="transit" id="trTile" style="grid-column:1/-1" hidden><div class="lbl">Транзит · чужие деньги <span class="usd" id="trU"></span><span class="more">›</span></div><div class="v" id="tr">—</div><div class="s">нужно передать</div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
   <div id="waitBox" class="hide"><div class="sec"><span>Ждём получить</span><small id="waitSum"></small></div><div id="waitTx" class="note"></div><div id="motiv"></div></div>
@@ -294,7 +294,7 @@ function applyType(){
 $("acc").onchange=()=>{if(FORM[TYPE].who==="acc")applyType()};
 
 /* ---- новая запись ---- */
-["Расход","Доход","Платёж по кредиту","Перевод между счетами","Обмен","Взял в долг","Принял для передачи","Передал дальше"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t==="Взял в долг"?"В долг":t==="Принял для передачи"?"Принял чужое":t==="Передал дальше"?"Передал":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
+["Расход","Доход","Платёж по кредиту","Перевод между счетами","Обмен","Взял в долг","Принял для передачи","Передал дальше"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t==="Взял в долг"?"В долг":t==="Принял для передачи"?"Транзит приход":t==="Передал дальше"?"Транзит расход":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
 $("fab").onclick=()=>{$("msg").textContent="";open("sheet");setTimeout(()=>$("amt").focus(),150)};
 $("send").onclick=async()=>{
   const f=FORM[TYPE];
