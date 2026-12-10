@@ -20,7 +20,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0b4252 0,va
 font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 110px}
 .wrap{max-width:460px;margin:0 auto;padding:14px 16px}
 .top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px;color:var(--mut);font-size:13px}
-.fxr{margin:2px 0 1px;line-height:1.5}.fxc{font-size:12px;font-weight:600;margin-right:10px;color:var(--mut);white-space:nowrap}.fxc .up{color:#52d391}.fxc .dn{color:#ff7b7b}
+.fxr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;line-height:1.5;margin-bottom:1px}.fxc{font-size:11px;font-weight:600;margin:0;color:var(--mut);white-space:nowrap}.fxc .up{color:#52d391}.fxc .dn{color:#ff7b7b}
 .top b{color:var(--tx);font-size:16px}
 .ic{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:12px;width:38px;height:38px;font-size:17px}
 .alert{border-radius:18px;padding:13px 15px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;border:1px solid transparent}
@@ -30,7 +30,7 @@ font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:1
 .hero{background:linear-gradient(145deg,#00879e,#0a3440 75%);border:1px solid #1b7487;border-radius:24px;padding:20px 20px 18px;margin-bottom:14px;position:relative;overflow:hidden;cursor:pointer}
 .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#fec50c40,transparent 70%)}
 .hero .lbl{color:#bfe9f1}
-.lbl{color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.lbl{color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:baseline;gap:6px}.lbl .usd{margin:0 0 0 auto;text-transform:none;letter-spacing:0;font-size:11px;white-space:nowrap}.lbl .more{float:none;margin-left:0}
 .more{float:right;color:var(--mut);font-size:15px;line-height:1}
 .net{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
 .net.neg{color:#ffb3bb}.net.pos{color:var(--grn)}
@@ -39,7 +39,7 @@ font:15px/1.35 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;min-height:1
 .t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;cursor:pointer}
 .t:active,.hero:active,.pay.tap:active{transform:scale(.98)}
 .t .v{font-size:19px;font-weight:700;margin-top:4px}
-.usd{font-size:11px;font-weight:500;color:var(--mut);margin-top:1px;min-height:0}.usd:empty{display:none}.usd.hu{color:#bfe9f1;font-size:13px;margin:0 0 2px}
+.usd{font-size:11px;font-weight:500;color:var(--mut);margin-top:1px;min-height:0}.usd:empty{display:none}.usd.hu{color:#bfe9f1;font-size:12px}
 .t .s{font-size:12px;color:var(--mut);margin-top:2px}
 .sec{margin:18px 4px 8px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
 .sec small{text-transform:none;letter-spacing:0}
@@ -86,19 +86,19 @@ input.amt{font-size:28px;font-weight:800;text-align:center}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><b>Мой бюджет</b><div class="fxr"><span class="fxc" id="fx"></span><span class="fxc" id="btc"></span></div><span id="upd" onclick="load()"></span></div><button class="ic" id="gear">⚙︎</button></div>
+  <div class="top"><div><div class="fxr"><b>Мой бюджет</b><span class="fxc" id="fx"></span><span class="fxc" id="btc"></span></div><span id="upd" onclick="load()"></span></div><button class="ic" id="gear">⚙︎</button></div>
   <div id="demo" class="demo" style="display:none"></div>
   <div id="alert" class="alert ok"><span>✅</span><span id="alertTx">Просрочек нет</span></div>
   <div class="hero" data-d="net">
-    <div class="lbl">Чистый капитал <span class="more">›</span></div>
-    <div id="net" class="net neg">—</div><div class="usd hu" id="netU"></div>
+    <div class="lbl">Чистый капитал <span class="usd hu" id="netU"></span><span class="more">›</span></div>
+    <div id="net" class="net neg">—</div>
     <div class="free">🎯 Без кредитов: <b id="free">—</b></div>
   </div>
   <div class="grid">
-    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="more">›</span></div><div class="v" id="cash">—</div><div class="usd" id="cashU"></div><div class="s">карты и наличные</div></div>
-    <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="more">›</span></div><div class="v" id="exp">—</div><div class="usd" id="expU"></div><div class="s" id="inc">за месяц</div></div>
-    <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="more">›</span></div><div class="v" id="cred">—</div><div class="usd" id="credU"></div><div class="s">остаток долга</div></div>
-    <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="more">›</span></div><div class="v" id="owe">—</div><div class="usd" id="oweU"></div><div class="s">частные долги</div></div>
+    <div class="t" data-d="cash"><div class="lbl">Деньги <span class="usd" id="cashU"></span><span class="more">›</span></div><div class="v" id="cash">—</div><div class="s">карты и наличные</div></div>
+    <div class="t" data-d="expenses"><div class="lbl">Расходы <span class="usd" id="expU"></span><span class="more">›</span></div><div class="v" id="exp">—</div><div class="s" id="inc">за месяц</div></div>
+    <div class="t" data-d="credits"><div class="lbl">Кредиты <span class="usd" id="credU"></span><span class="more">›</span></div><div class="v" id="cred">—</div><div class="s">остаток долга</div></div>
+    <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="usd" id="oweU"></span><span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
   <div id="waitBox" class="hide"><div class="sec"><span>Ждём получить</span><small id="waitSum"></small></div><div id="waitTx" class="note"></div><div id="motiv"></div></div>
@@ -204,7 +204,7 @@ function render(d,demo){
   $("cred").textContent=d.credits_text||"—";$("owe").textContent=d.iowe_text||"—";
   {const r=+d.rate||+L("rate")||+L("fxr")||0;if(+d.rate)S("rate",String(d.rate));
    const u=(t,id)=>{const n=parseFloat(String(t||"").replace(/[−–]/g,"-").replace(/[^\d.,-]/g,"").replace(",","."));
-     $(id).textContent=r&&isFinite(n)?(n<0?"−":"")+"≈ $"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
+     $(id).textContent=r&&isFinite(n)?"≈ "+(n<0?"−":"")+"$"+Math.round(Math.abs(n)/r).toLocaleString("ru").replace(/\u00a0/g," "):""};
    u(d.net_text,"netU");u(d.cash_text,"cashU");u(d.expenses_text,"expU");u(d.credits_text,"credU");u(d.iowe_text,"oweU")
    {const chg=(k,v)=>{if(typeof v==="number")S(k,String(v));const x=typeof v==="number"?v:(L(k)!==""&&L(k)!=null&&!isNaN(+L(k))?+L(k):null);
       return x===null?"":` <span class="${x>=0?"up":"dn"}">${x>=0?"▲ +":"▼ −"}${(Math.abs(x)*100).toFixed(2).replace(".",",")}%</span>`};
