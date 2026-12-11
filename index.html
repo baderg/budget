@@ -286,7 +286,7 @@ function fill(l){LISTS=l;applyType()}
 function applyType(){
   const f=FORM[TYPE],oldAcc=$("acc").value;
   $("lCat").classList.toggle("hide",!f.cat);$("cat").classList.toggle("hide",!f.cat);
-  if(f.cat)$("cat").innerHTML=opts(catsFor(TYPE));
+  if(f.cat)$("cat").innerHTML=opts(catsFor(TYPE))+(TYPE==="Доход"?'<option value="__ret">↩ Мне вернули (долг)</option>':"");
   const isTr=TYPE==="Перевод между счетами",deps=isTr?(LISTS.deposits||[]):[];
   $("acc").innerHTML=opts(LISTS.accounts,oldAcc)+deps.map(d=>`<option value="dep:${esc(d)}"${"dep:"+d===oldAcc?" selected":""}>💰 ${esc(d)}</option>`).join("");$("lAcc").textContent=f.accL;$("lWho").textContent=f.whoL;
   const sel=f.who==="credit"||f.who==="acc",list=f.who==="credit"?(LISTS.credits||[]):(LISTS.accounts||[]);
@@ -300,6 +300,8 @@ function applyType(){
   $("newCr").classList.toggle("hide",TYPE!=="Взял в долг");
 }
 $("acc").onchange=()=>{if(FORM[TYPE].who==="acc")applyType()};
+const isRet=()=>TYPE==="Доход"&&$("cat").value==="__ret";
+$("cat").onchange=()=>{$("lWho").textContent=isRet()?"Кто вернул":FORM[TYPE].whoL;$("who").placeholder=isRet()?"имя должника":(FORM[TYPE].ph||"")};
 
 /* ---- новая запись ---- */
 ["Расход","Доход","Платёж по кредиту","Перевод между счетами","Обмен","Взял в долг","Принял для передачи","Передал дальше"].forEach(t=>{const b=document.createElement("button");b.textContent=t==="Платёж по кредиту"?"Кредит":t==="Перевод между счетами"?"Перевод":t==="Взял в долг"?"В долг":t==="Принял для передачи"?"Транзит приход":t==="Передал дальше"?"Транзит расход":t;b.onclick=()=>{TYPE=t;[...$("seg").children].forEach(c=>c.classList.toggle("on",c===b));applyType()};if(t===TYPE)b.className="on";$("seg").appendChild(b)});
@@ -311,6 +313,8 @@ $("send").onclick=async()=>{
   const who=(whoEl.value||"").trim();
   const warn=t=>{$("msg").style.color="var(--org)";$("msg").textContent=t};
   if(!amount){warn("Введите сумму");return}
+  const ret=isRet();
+  if(ret&&!who){warn("Укажите, кто вернул");return}
   if(f.req&&!who){warn(TYPE==="Перевод между счетами"||TYPE==="Обмен"?"Укажите, куда":TRT(TYPE)?"Укажите, чьи это деньги":TYPE==="Взял в долг"?"Укажите, у кого взяли":"Укажите кредит");return}
   const isDep=TYPE==="Перевод между счетами"&&who.startsWith("dep:");
   if((TYPE==="Перевод между счетами"||TYPE==="Обмен")&&who===$("acc").value){warn("Счета «откуда» и «куда» совпадают");return}
@@ -318,7 +322,7 @@ $("send").onclick=async()=>{
   if(!live()){warn("Сначала подключите таблицу (⚙︎)");return}
   $("send").disabled=true;
   try{const fromDep=TYPE==="Перевод между счетами"&&$("acc").value.startsWith("dep:");
-    await post(fromDep?{type:"Из накоплений",category:"",amount,account:who,who:$("acc").value.slice(4),note:$("note").value}:{type:isDep?"В накопления":TYPE,category:f.cat?$("cat").value:"",amount,account:$("acc").value,who:isDep?who.slice(4):who,note:$("note").value});
+    await post(fromDep?{type:"Из накоплений",category:"",amount,account:who,who:$("acc").value.slice(4),note:$("note").value}:{type:ret?"Мне вернули":isDep?"В накопления":TYPE,category:f.cat&&!ret?$("cat").value:"",amount,account:$("acc").value,who:isDep?who.slice(4):who,note:$("note").value});
     $("msg").style.color="var(--grn)";$("msg").textContent="✓ Записано";$("amt").value="";$("who").value="";$("note").value="";
     setTimeout(()=>{close("sheet");load(true)},700)}
   catch(e){$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message}
