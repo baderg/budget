@@ -286,7 +286,7 @@ function fill(l){LISTS=l;applyType()}
 function applyType(){
   const f=FORM[TYPE],oldAcc=$("acc").value;
   $("lCat").classList.toggle("hide",!f.cat);$("cat").classList.toggle("hide",!f.cat);
-  if(f.cat)$("cat").innerHTML=opts(catsFor(TYPE))+(TYPE==="Доход"?'<option value="__ret">↩ Мне вернули (долг)</option>':TYPE==="Расход"?'<option value="__loan">↪ Дал в долг</option>':"");
+  if(f.cat)$("cat").innerHTML=opts(catsFor(TYPE))+(TYPE==="Доход"?'<option value="__ret">↩ Мне вернули (долг)</option>':TYPE==="Расход"?'<option value="__loan">↪ Дал в долг</option><option value="__back">↩ Вернул долг</option>':"");
   const isTr=TYPE==="Перевод между счетами",deps=isTr?(LISTS.deposits||[]):[];
   $("acc").innerHTML=opts(LISTS.accounts,oldAcc)+deps.map(d=>`<option value="dep:${esc(d)}"${"dep:"+d===oldAcc?" selected":""}>💰 ${esc(d)}</option>`).join("");$("lAcc").textContent=f.accL;$("lWho").textContent=f.whoL;
   const sel=f.who==="credit"||f.who==="acc",list=f.who==="credit"?(LISTS.credits||[]):(LISTS.accounts||[]);
@@ -300,7 +300,7 @@ function applyType(){
   $("newCr").classList.toggle("hide",TYPE!=="Взял в долг");
 }
 $("acc").onchange=()=>{if(FORM[TYPE].who==="acc")applyType()};
-const dbt=()=>TYPE==="Доход"&&$("cat").value==="__ret"?{t:"Мне вернули",l:"Кто вернул",p:"имя должника",w:"Укажите, кто вернул"}:TYPE==="Расход"&&$("cat").value==="__loan"?{t:"Дал в долг",l:"Кому дал в долг",p:"имя",w:"Укажите, кому дали в долг"}:null;
+const dbt=()=>TYPE==="Доход"&&$("cat").value==="__ret"?{t:"Мне вернули",l:"Кто вернул",p:"имя должника",w:"Укажите, кто вернул"}:TYPE==="Расход"&&$("cat").value==="__loan"?{t:"Дал в долг",l:"Кому дал в долг",p:"имя",w:"Укажите, кому дали в долг"}:TYPE==="Расход"&&$("cat").value==="__back"?{t:"Возврат долга",l:"Кому вернул",p:"имя",w:"Укажите, кому вернули долг"}:null;
 $("cat").onchange=()=>{const d=dbt();$("lWho").textContent=d?d.l:FORM[TYPE].whoL;$("who").placeholder=d?d.p:(FORM[TYPE].ph||"")};
 
 /* ---- новая запись ---- */
