@@ -285,7 +285,7 @@ const TRT=t=>t==="Принял для передачи"||t==="Передал д�
 const catsFor=t=>t==="Доход"?(LISTS.income_categories||INCOME_CATS):(LISTS.expense_categories||(LISTS.categories||[]).filter(c=>!INCOME_CATS.includes(c)));
 function fill(l){LISTS=l;applyType()}
 function applyType(){
-  const f=FORM[TYPE],oldAcc=$("acc").value;
+  const f=FORM[TYPE],oldAcc=$("acc").value,oldCat=$("cat").value,oldWho=$("whoSel").value;
   $("lCat").classList.toggle("hide",!f.cat);$("cat").classList.toggle("hide",!f.cat);
   if(f.cat)$("cat").innerHTML=opts(catsFor(TYPE))+(TYPE==="Доход"?'<option value="__ret">↩ Мне вернули (долг)</option>':TYPE==="Расход"?'<option value="__loan">↪ Дал в долг</option><option value="__back">↩ Вернул долг</option>':"");
   const isTr=TYPE==="Перевод между счетами",deps=isTr?(LISTS.deposits||[]):[];
@@ -294,6 +294,8 @@ function applyType(){
   const asSel=sel&&list.length>0;
   $("whoSel").classList.toggle("hide",!asSel);$("who").classList.toggle("hide",asSel);
   if(asSel){const fromDep=$("acc").value.startsWith("dep:");$("whoSel").innerHTML=f.who==="acc"?opts(list.filter(x=>x!==$("acc").value))+(fromDep||TYPE==="Обмен"?"":(LISTS.deposits||[]).map(d=>`<option value="dep:${esc(d)}">💰 ${esc(d)}</option>`).join("")):opts(list)}
+  if(f.cat&&[...$("cat").options].some(o=>o.value===oldCat))$("cat").value=oldCat;
+  if(asSel&&[...$("whoSel").options].some(o=>o.value===oldWho))$("whoSel").value=oldWho;
   $("names").innerHTML=opts(TRT(TYPE)?(LISTS.transit||[]):LISTS.names);
   $("who").placeholder=f.ph||(f.who==="credit"?"название кредита":"");
   $("note").placeholder=TYPE==="Обмен"?"с кем обмен (имя)":"необязательно";
@@ -326,7 +328,7 @@ $("send").onclick=async()=>{
   const keep={amt:$("amt").value,who:$("who").value,note:$("note").value};
   $("amt").value="";$("who").value="";$("note").value="";$("msg").textContent="";
   close("sheet");$("upd").textContent="⏳ записываю…";
-  post(body).then(()=>{$("upd").textContent="✓ записано";load(true)}).catch(e=>{
+  post(body).then(()=>{$("upd").textContent="✓ записано: "+body.type+" · "+body.amount+" · "+body.account+(body.category?" · "+body.category:"");load(true)}).catch(e=>{
     $("amt").value=keep.amt;$("who").value=keep.who;$("note").value=keep.note;
     banner("⚠️ Не записалось: "+e.message+" — данные в форме сохранены",true);
     open("sheet");$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message})};
