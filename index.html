@@ -114,7 +114,7 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:16p
   <div id="payBar" class="hide"></div>
   <div id="pays"></div>
   <div id="bizBox" class="hide"><div class="sec"><span>Затраты на дело</span><small id="bizSum"></small></div><div id="biz"></div></div>
-  <div class="sec"><span>Последние операции</span></div>
+  <div class="sec"><span>Последние операции</span><small><a href="#" id="srBtn" style="color:var(--mut);text-decoration:none">⚖ Сверка со счётом</a></small></div>
   <div id="recent"><div class="note">загружаю…</div></div>
 </div>
 
@@ -133,6 +133,17 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:16p
   <button class="go" id="send">Записать</button>
   <button class="ic hide" id="newCr" style="width:100%;margin-top:10px;padding:11px">＋ Новый кредит</button>
   <div class="msg" id="msg"></div>
+</div></div>
+
+<!-- сверка со счётом -->
+<div class="sheet" id="srSh"><div class="pan">
+  <div class="ph"><b>Сверка со счётом</b><button class="ic" data-x>✕</button></div>
+  <label>Счёт</label><select id="srAcc"></select>
+  <div class="note" id="srTab" style="margin:8px 2px"></div>
+  <label>Остаток по факту (в банке), ₸</label><input class="amt" id="srFact" inputmode="decimal" placeholder="0 ₸">
+  <div class="msg" id="srMsg"></div>
+  <button class="go" id="srGo" disabled>Записать корректировку</button>
+  <div class="note" style="margin-top:10px">Разница запишется отдельной строкой «Курсовая разница». Остальные записи не меняются.</div>
 </div></div>
 
 <!-- новый кредит -->
@@ -253,16 +264,17 @@ async function loadRecent(){
 function readCache(){try{return JSON.parse(L("cache1"))}catch(e){return null}}
 function writeCache(d){S("cache1",JSON.stringify({s:d.s,r:d.r,l:d.l}))}
 let LASTLOAD=0;
+let ACCB={};
 async function load(fresh){
   DET=null;LASTLOAD=Date.now();
   if(!live()){render(DEMO,true);banner("Демо-цифры · нажмите ⚙︎ и вставьте адрес и ключ");fill(LISTS_DEMO);renderRecent([]);return}
   const c=(fresh||DATA)?null:readCache();
-  if(c&&c.s){render(c.s,false);renderRecent(c.r||[]);if(c.l)fill(c.l);$("upd").textContent="сохранённые данные · обновляю…"}
+  if(c&&c.s){render(c.s,false);renderRecent(c.r||[]);if(c.l)fill(c.l);if(c.ab)ACCB=c.ab;$("upd").textContent="сохранённые данные · обновляю…"}
   else $("upd").textContent="обновляю…";
   try{
     const d=await api("&action=all");
     if(d.error){if(!c){render(DEMO,true)}banner("⚠️ Таблица не ответила: "+errText(d.error)+". Проверьте ключ в ⚙︎",true);return}
-    if(d.s){render(d.s,false);renderRecent(d.r||[]);if(d.l)fill(d.l);writeCache(d);banner("")}
+    if(d.s){render(d.s,false);renderRecent(d.r||[]);if(d.l)fill(d.l);if(d.ab)ACCB=d.ab;writeCache(d);banner("")}
     else{render(d,false);banner("");loadRecent();try{const l=await api("&action=lists");if(!l.error)fill(l)}catch(e){}}
   }catch(e){
     if(c){banner("Нет связи с таблицей — показаны сохранённые цифры",true);$("upd").textContent="не обновилось · ↻"}
@@ -332,6 +344,28 @@ $("send").onclick=async()=>{
     $("amt").value=keep.amt;$("who").value=keep.who;$("note").value=keep.note;
     banner("⚠️ Не записалось: "+e.message+" — данные в форме сохранены",true);
     open("sheet");$("msg").style.color="var(--red)";$("msg").textContent="Не записалось: "+e.message})};
+
+/* ---- сверка со счётом ---- */
+const fmtD=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("ru",{maximumFractionDigits:2}).replace(/\u00a0/g," ")+" ₸";
+const srFact=()=>parseFloat(($("srFact").value||"").replace(/\s/g,"").replace(",","."));
+function srDiff(){const a=$("srAcc").value,t=ACCB[a],f=srFact();return t==null||!isFinite(f)?null:Math.round((f-t)*100)/100}
+function srCalc(){
+  const a=$("srAcc").value,t=ACCB[a],d=srDiff(),m=$("srMsg"),g=$("srGo");
+  $("srTab").textContent=t==null?"Остаток в таблице: нет данных — подождите обновления":"В таблице сейчас: "+fmtD(t);
+  m.style.color="var(--mut)";g.disabled=true;g.textContent="Записать корректировку";
+  if(d===null){m.textContent="";return}
+  if(d===0){m.textContent="Сходится ✓";return}
+  m.textContent=d>0?"В банке больше на "+fmtD(d):"В банке меньше на "+fmtD(-d);
+  g.disabled=false;g.textContent="Записать: "+(d>0?"доход +":"расход −")+fmtD(Math.abs(d))}
+$("srBtn").onclick=e=>{e.preventDefault();$("srFact").value="";$("srAcc").innerHTML=opts(LISTS.accounts,$("acc").value||"BCC");srCalc();open("srSh");if(live())load(true).then(srCalc)};
+$("srAcc").onchange=srCalc;$("srFact").oninput=srCalc;
+$("srGo").onclick=()=>{
+  const d=srDiff();if(!d)return;
+  if(!live()){$("srMsg").style.color="var(--org)";$("srMsg").textContent="Сначала подключите таблицу (⚙︎)";return}
+  const a=$("srAcc").value,body={type:d>0?"Доход":"Расход",category:d>0?"Курсовая разница +":"Курсовая разница −",amount:Math.abs(d),account:a,who:"",note:"сверка с банком"};
+  close("srSh");$("upd").textContent="⏳ записываю…";
+  post(body).then(()=>{$("upd").textContent="✓ записано: "+body.type+" · "+fmtD(body.amount)+" · "+a+" · "+body.category;load(true)}).catch(e=>{
+    banner("⚠️ Не записалось: "+e.message,true);open("srSh");$("srMsg").style.color="var(--red)";$("srMsg").textContent="Не записалось: "+e.message})};
 
 /* ---- новый кредит ---- */
 $("newCr").onclick=()=>{$("crAcc").innerHTML='<option value="">— не зачислять —</option>'+opts(LISTS.accounts,$("acc").value);$("crMsg").textContent="";open("crSh")};
