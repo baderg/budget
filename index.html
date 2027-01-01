@@ -108,6 +108,7 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:16p
     <div class="t" data-d="contracts" style="grid-column:1/-1"><div class="lbl">Договоры <span class="usd" id="conInfo" style="font-weight:700;color:var(--tx);font-size:13px"></span><span class="more">›</span></div></div>
     <div class="t" data-d="transit" id="trTile" style="grid-column:1/-1" hidden><div class="lbl">Транзит · чужие деньги <span class="usd" id="trU"></span><span class="more">›</span></div><div class="v" id="tr">—</div><div class="s">нужно передать</div></div>
     <div class="t" id="adsTile" style="grid-column:1/-1" hidden><div class="lbl">Google Реклама <span class="usd" id="adsU"></span><span class="more">✎</span></div><div class="v" id="adsBal">—</div><div class="s" id="adsS"></div></div>
+    <div class="t" id="annuTile" style="grid-column:1/-1" hidden><div class="lbl" id="annuL">ANNU.KZ · чистая доходность<span class="more">›</span></div><div class="v" id="annuV">—</div><div class="s" id="annuS"></div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
   <div id="waitBox" class="hide"><div class="sec"><span>Ждём получить</span><small id="waitSum"></small></div><div id="waitTx" class="note"></div><div id="motiv"></div></div>
@@ -155,6 +156,12 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:16p
   <div class="msg" id="adsMsg"></div>
   <button class="go" id="adsGo">Сохранить остаток</button>
   <div class="note" style="margin-top:10px">Сверяй после каждого пополнения и раз в неделю. Дальше приложение само вычитает расход из этого остатка.</div>
+</div></div>
+
+<div class="sheet" id="annuSh"><div class="pan">
+  <div class="ph"><b>ANNU.KZ · чистая доходность по месяцам</b><button class="ic" data-x>✕</button></div>
+  <div class="note" style="margin:8px 2px">Мотивация по договорам месяца минус расходы категории «Дело (ANNU.KZ)». Только завершённые месяцы.</div>
+  <div id="annuList"></div>
 </div></div>
 
 <!-- новый кредит -->
@@ -280,12 +287,12 @@ async function load(fresh){
   DET=null;LASTLOAD=Date.now();
   if(!live()){render(DEMO,true);banner("Демо-цифры · нажмите ⚙︎ и вставьте адрес и ключ");fill(LISTS_DEMO);renderRecent([]);return}
   const c=(fresh||DATA)?null:readCache();
-  if(c&&c.s){render(c.s,false);renderRecent(c.r||[]);if(c.l)fill(c.l);if(c.ab)ACCB=c.ab;renderAds(c.ads);$("upd").textContent="сохранённые данные · обновляю…"}
+  if(c&&c.s){render(c.s,false);renderRecent(c.r||[]);if(c.l)fill(c.l);if(c.ab)ACCB=c.ab;renderAds(c.ads);renderAnnu(c.annu);$("upd").textContent="сохранённые данные · обновляю…"}
   else $("upd").textContent="обновляю…";
   try{
     const d=await api("&action=all");
     if(d.error){if(!c){render(DEMO,true)}banner("⚠️ Таблица не ответила: "+errText(d.error)+". Проверьте ключ в ⚙︎",true);return}
-    if(d.s){render(d.s,false);renderRecent(d.r||[]);if(d.l)fill(d.l);if(d.ab)ACCB=d.ab;renderAds(d.ads);writeCache(d);banner("")}
+    if(d.s){render(d.s,false);renderRecent(d.r||[]);if(d.l)fill(d.l);if(d.ab)ACCB=d.ab;renderAds(d.ads);renderAnnu(d.annu);writeCache(d);banner("")}
     else{render(d,false);banner("");loadRecent();try{const l=await api("&action=lists");if(!l.error)fill(l)}catch(e){}}
   }catch(e){
     if(c){banner("Нет связи с таблицей — показаны сохранённые цифры",true);$("upd").textContent="не обновилось · ↻"}
@@ -404,6 +411,21 @@ $("adsGo").onclick=()=>{
   post({action:"adsanchor",amount:v}).then(()=>{$("upd").textContent="✓ остаток Google Ads сохранён: "+fUSD(v);load(true)}).catch(e=>{
     const m=/no ads data/.test(e.message)?"Скрипт Google Ads ещё не передал данные":e.message;
     banner("⚠️ Не записалось: "+m,true);open("adsSh");$("adsMsg").style.color="var(--red)";$("adsMsg").textContent="Не записалось: "+m})};
+
+/* ---- ANNU.KZ чистая доходность ---- */
+const MON=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const mName=k=>{const[y,m]=k.split("-");return MON[+m-1]+" "+y};
+let ANNU=null;
+function renderAnnu(a){
+  ANNU=a&&a.length?a:null;const t=$("annuTile");t.hidden=!ANNU;if(!ANNU)return;
+  const x=ANNU[0];
+  $("annuL").innerHTML="ANNU.KZ · чистая за "+mName(x.m)+'<span class="more">›</span>';
+  $("annuV").textContent=fmt(x.net);$("annuV").style.color=x.net<0?"var(--red)":"";
+  $("annuS").textContent="мотивация "+fmt(x.mot)+" − расходы "+fmt(x.exp)}
+$("annuTile").onclick=()=>{
+  if(!ANNU)return;
+  $("annuList").innerHTML=ANNU.map(x=>'<div class="note" style="margin:10px 2px;padding-bottom:8px;border-bottom:1px solid var(--bd,#3333)"><b style="font-size:15px">'+mName(x.m)+' · '+fmt(x.net)+'</b><br>договоров '+x.n+' · мотивация '+fmt(x.mot)+'<br>реклама '+fmt(x.ads)+' · подписки и сервисы '+fmt(x.sub)+'</div>').join("");
+  open("annuSh")};
 
 /* ---- новый кредит ---- */
 $("newCr").onclick=()=>{$("crAcc").innerHTML='<option value="">— не зачислять —</option>'+opts(LISTS.accounts,$("acc").value);$("crMsg").textContent="";open("crSh")};
