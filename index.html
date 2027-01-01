@@ -107,6 +107,7 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:16p
     <div class="t" data-d="iowe"><div class="lbl">Я должен <span class="usd" id="oweU"></span><span class="more">›</span></div><div class="v" id="owe">—</div><div class="s">частные долги</div></div>
     <div class="t" data-d="contracts" style="grid-column:1/-1"><div class="lbl">Договоры <span class="usd" id="conInfo" style="font-weight:700;color:var(--tx);font-size:13px"></span><span class="more">›</span></div></div>
     <div class="t" data-d="transit" id="trTile" style="grid-column:1/-1" hidden><div class="lbl">Транзит · чужие деньги <span class="usd" id="trU"></span><span class="more">›</span></div><div class="v" id="tr">—</div><div class="s">нужно передать</div></div>
+    <div class="t" id="adsTile" style="grid-column:1/-1" hidden><div class="lbl">Google Реклама <span class="usd" id="adsU"></span><span class="more">✎</span></div><div class="v" id="adsBal">—</div><div class="s" id="adsS"></div></div>
   </div>
   <div id="balBox" class="alert ok hide"><span>⚖️</span><span id="balTx"></span></div>
   <div id="waitBox" class="hide"><div class="sec"><span>Ждём получить</span><small id="waitSum"></small></div><div id="waitTx" class="note"></div><div id="motiv"></div></div>
@@ -144,6 +145,16 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:16p
   <div class="msg" id="srMsg"></div>
   <button class="go" id="srGo" disabled>Записать корректировку</button>
   <div class="note" style="margin-top:10px">Разница запишется отдельной строкой «Курсовая разница». Остальные записи не меняются.</div>
+</div></div>
+
+<!-- Google Реклама: сверка остатка -->
+<div class="sheet" id="adsSh"><div class="pan">
+  <div class="ph"><b>Google Реклама · остаток</b><button class="ic" data-x>✕</button></div>
+  <div class="note" id="adsInfo" style="margin:8px 2px"></div>
+  <label>Остаток по факту (Google Ads → Платежи), $</label><input class="amt" id="adsFact" inputmode="decimal" placeholder="0 $">
+  <div class="msg" id="adsMsg"></div>
+  <button class="go" id="adsGo">Сохранить остаток</button>
+  <div class="note" style="margin-top:10px">Сверяй после каждого пополнения и раз в неделю. Дальше приложение само вычитает расход из этого остатка.</div>
 </div></div>
 
 <!-- новый кредит -->
@@ -269,12 +280,12 @@ async function load(fresh){
   DET=null;LASTLOAD=Date.now();
   if(!live()){render(DEMO,true);banner("Демо-цифры · нажмите ⚙︎ и вставьте адрес и ключ");fill(LISTS_DEMO);renderRecent([]);return}
   const c=(fresh||DATA)?null:readCache();
-  if(c&&c.s){render(c.s,false);renderRecent(c.r||[]);if(c.l)fill(c.l);if(c.ab)ACCB=c.ab;$("upd").textContent="сохранённые данные · обновляю…"}
+  if(c&&c.s){render(c.s,false);renderRecent(c.r||[]);if(c.l)fill(c.l);if(c.ab)ACCB=c.ab;renderAds(c.ads);$("upd").textContent="сохранённые данные · обновляю…"}
   else $("upd").textContent="обновляю…";
   try{
     const d=await api("&action=all");
     if(d.error){if(!c){render(DEMO,true)}banner("⚠️ Таблица не ответила: "+errText(d.error)+". Проверьте ключ в ⚙︎",true);return}
-    if(d.s){render(d.s,false);renderRecent(d.r||[]);if(d.l)fill(d.l);if(d.ab)ACCB=d.ab;writeCache(d);banner("")}
+    if(d.s){render(d.s,false);renderRecent(d.r||[]);if(d.l)fill(d.l);if(d.ab)ACCB=d.ab;renderAds(d.ads);writeCache(d);banner("")}
     else{render(d,false);banner("");loadRecent();try{const l=await api("&action=lists");if(!l.error)fill(l)}catch(e){}}
   }catch(e){
     if(c){banner("Нет связи с таблицей — показаны сохранённые цифры",true);$("upd").textContent="не обновилось · ↻"}
@@ -366,6 +377,33 @@ $("srGo").onclick=()=>{
   close("srSh");$("upd").textContent="⏳ записываю…";
   post(body).then(()=>{$("upd").textContent="✓ записано: "+body.type+" · "+fmtD(body.amount)+" · "+a+" · "+body.category;load(true)}).catch(e=>{
     banner("⚠️ Не записалось: "+e.message,true);open("srSh");$("srMsg").style.color="var(--red)";$("srMsg").textContent="Не записалось: "+e.message})};
+
+/* ---- Google Реклама ---- */
+const fUSD=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("ru",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\u00a0/g," ");
+let ADS=null;
+function renderAds(a){
+  ADS=a||null;const t=$("adsTile");t.hidden=!a;if(!a)return;
+  const b=a.bal,dy=a.days;
+  $("adsBal").textContent=!a.upd?"—":b==null?"нужна сверка":fUSD(b);
+  $("adsBal").style.color=dy!=null&&dy<3?"var(--red)":dy!=null&&dy<7?"var(--org)":"";
+  const p=[];
+  if(!a.upd)p.push("ждём данные от скрипта Google Ads");
+  else{p.push("сегодня "+(a.today==null?"—":fUSD(a.today)));if(dy!=null)p.push("хватит ~"+(dy>=10?Math.round(dy):dy.toFixed(1).replace(".",","))+" дн")}
+  $("adsS").textContent=p.join(" · ");
+  $("adsU").textContent=a.upd?"обн. "+a.upd.slice(-5):""}
+$("adsTile").onclick=()=>{
+  const a=ADS||{};
+  $("adsInfo").textContent=!a.upd?"Данные от скрипта Google Ads ещё не пришли.":(a.bal==null?"Остаток пока не задан. ":"Сейчас по расчёту: "+fUSD(a.bal)+". ")+"Расход сегодня "+(a.today==null?"—":fUSD(a.today))+(a.avg!=null?" · в среднем "+fUSD(a.avg)+"/день":"")+(a.direct?" · остаток берётся прямо из аккаунта":"");
+  $("adsFact").value="";$("adsMsg").textContent="";open("adsSh");setTimeout(()=>$("adsFact").focus(),150)};
+$("adsGo").onclick=()=>{
+  const v=parseFloat(($("adsFact").value||"").replace(/\s/g,"").replace(",","."));
+  const warn=t=>{$("adsMsg").style.color="var(--org)";$("adsMsg").textContent=t};
+  if(!isFinite(v)||v<0){warn("Введите остаток в долларах");return}
+  if(!live()){warn("Сначала подключите таблицу (⚙︎)");return}
+  close("adsSh");$("upd").textContent="⏳ записываю…";
+  post({action:"adsanchor",amount:v}).then(()=>{$("upd").textContent="✓ остаток Google Ads сохранён: "+fUSD(v);load(true)}).catch(e=>{
+    const m=/no ads data/.test(e.message)?"Скрипт Google Ads ещё не передал данные":e.message;
+    banner("⚠️ Не записалось: "+m,true);open("adsSh");$("adsMsg").style.color="var(--red)";$("adsMsg").textContent="Не записалось: "+m})};
 
 /* ---- новый кредит ---- */
 $("newCr").onclick=()=>{$("crAcc").innerHTML='<option value="">— не зачислять —</option>'+opts(LISTS.accounts,$("acc").value);$("crMsg").textContent="";open("crSh")};
